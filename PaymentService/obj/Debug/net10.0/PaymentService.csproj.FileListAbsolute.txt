@@ -169,3 +169,5 @@ C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Payment
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\PaymentService\obj\Debug\net10.0\PaymentService.genruntimeconfig.cache
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\PaymentService\obj\Debug\net10.0\ref\PaymentService.dll
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\PaymentService\obj\Debug\net10.0\PaymentService.sourcelink.json
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\PaymentService\bin\Debug\net10.0\PaymentService.xml
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\PaymentService\obj\Debug\net10.0\PaymentService.xml

@@ -2,6 +2,7 @@ using AuthService.DTOs;
 using AuthService.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Common;
 using System.Security.Claims;
 
 namespace AuthService.Controllers;
@@ -21,16 +22,47 @@ public class AuthController : ControllerBase
     }
 
 
-    /// Register a new user
+    /// <summary>
+    /// Register a new user account.
+    /// </summary>
+    /// <remarks>
+    /// Validation Rules:
+    /// 
+    /// • Name:
+    ///   - Required
+    ///   - 2–100 characters
+    ///   - Letters and spaces only
+    /// 
+    /// • Email:
+    ///   - Required
+    ///   - Valid email format
+    ///   - Must be unique across the system
+    /// 
+    /// • Password:
+    ///   - Required
+    ///   - 8–50 characters
+    ///   - Must contain at least one uppercase letter
+    ///   - Must contain at least one lowercase letter
+    ///   - Must contain at least one number
+    ///   - Must contain at least one special character
+    /// 
+    /// • Phone:
+    ///   - Optional
+    ///   - If provided: exactly 10 digits starting with 6, 7, 8, or 9
+    /// 
+    /// • Role:
+    ///   - 'User' or 'Admin' (Default: 'User')
+    /// 
+    /// Business Rules:
+    /// • Duplicate email is rejected with 409 Conflict.
+    /// • Passwords are securely hashed with BCrypt before storage.
+    /// </remarks>
     [HttpPost("register")] //: got to url post /api/auth/register
     [AllowAnonymous] //No JWT Token Required
     [ProducesResponseType(typeof(RegisterResponseDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    
-    //method for registering the user 
-    //says-read data(json) from HTTP req and convert to C# object RRDto
-    //[FromBody] : take data from req. body
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
     {
         //service call 
@@ -38,26 +70,44 @@ public class AuthController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, response);
     }
 
-
-    /// Authenticate user and return JWT token
+    /// <summary>
+    /// Authenticate user credentials and return a signed JWT token.
+    /// </summary>
+    /// <remarks>
+    /// Validation Rules:
+    /// • Email: Required, valid email format
+    /// • Password: Required
+    /// 
+    /// Business Rules:
+    /// • If credentials are invalid, returns 401 Unauthorized.
+    /// • Generated JWT token contains UserId, Email, and Role claims.
+    /// </remarks>
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
         var response = await _authService.LoginAsync(request);
         return Ok(response); //returns jwt token with status code
     }
 
-
-    /// Get details of the currently logged-in user
+    /// <summary>
+    /// Get details of the currently authenticated user.
+    /// </summary>
+    /// <remarks>
+    /// Authentication Rules:
+    /// • Requires a valid Bearer JWT token in the Authorization header.
+    /// • Extracts UserId and Role from token claims.
+    /// </remarks>
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     
     //Get info about current logged user
     public async Task<IActionResult> GetCurrentUser()
@@ -70,7 +120,7 @@ public class AuthController : ControllerBase
         if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
         {
             //bcoz token is broken
-            return Unauthorized(new { message = "Invalid or missing user identity in token." });
+            return Unauthorized(new ErrorResponse(StatusCodes.Status401Unauthorized, "Invalid or missing user identity in token."));
         }
 
         //send UserId to Service

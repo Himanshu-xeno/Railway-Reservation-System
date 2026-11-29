@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PaymentService.DTOs;
 using PaymentService.Services;
+using Shared.Common;
 
 namespace PaymentService.Controllers;
 
@@ -16,12 +17,25 @@ public class PaymentController : ControllerBase
     }
 
     /// <summary>
-    /// Process simulated payment (Internal and direct routes supported)
+    /// Process a payment for a booking reservation.
     /// </summary>
+    /// <remarks>
+    /// Validation Rules:
+    /// • ReservationId: Required, positive integer
+    /// • Amount: Required, must be greater than zero
+    /// 
+    /// Business Rules:
+    /// • Reservation must exist in system.
+    /// • Reservation cannot be paid twice (duplicate payment rejected with 409 Conflict).
+    /// • Generates a unique transaction identifier (e.g. TXN...).
+    /// • Creates a payment record with status 'Success'.
+    /// </remarks>
     [HttpPost("process")]
     [ProducesResponseType(typeof(PaymentResponseDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> ProcessPayment([FromBody] ProcessPaymentRequestDto request)
     {
         var result = await _paymentService.ProcessPaymentAsync(request);
@@ -29,12 +43,25 @@ public class PaymentController : ControllerBase
     }
 
     /// <summary>
-    /// Process refund for a cancelled booking using path parameter
+    /// Process a refund for a cancelled reservation using path parameter.
     /// </summary>
+    /// <remarks>
+    /// Validation Rules:
+    /// • ReservationId: Required, positive integer
+    /// • Amount: Required, must be greater than zero
+    /// 
+    /// Business Rules:
+    /// • Original reservation must have a successful payment.
+    /// • Refund cannot exceed original payment amount.
+    /// • Duplicate refund for the same reservation is rejected with 409 Conflict.
+    /// • Generates a unique refund transaction ID (e.g. REF...).
+    /// </remarks>
     [HttpPost("{reservationId}/refund")]
     [ProducesResponseType(typeof(PaymentResponseDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> RefundPayment(int reservationId, [FromBody] RefundPaymentRequestDto request)
     {
         var result = await _paymentService.RefundPaymentAsync(reservationId, request);
@@ -42,12 +69,19 @@ public class PaymentController : ControllerBase
     }
 
     /// <summary>
-    /// Process refund for a cancelled booking using request body
+    /// Process a refund for a cancelled reservation using request body.
     /// </summary>
+    /// <remarks>
+    /// Validation &amp; Business Rules:
+    /// • ReservationId &amp; Amount required and positive.
+    /// • Validates against original payment and prevents duplicate refunds.
+    /// </remarks>
     [HttpPost("refund")]
     [ProducesResponseType(typeof(PaymentResponseDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Refund([FromBody] RefundRequestWithReservationDto request)
     {
         var result = await _paymentService.RefundPaymentAsync(request.ReservationId, new RefundPaymentRequestDto
@@ -58,10 +92,16 @@ public class PaymentController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieve payment records for a reservation
+    /// Retrieve all payment and refund records for a given reservation ID.
     /// </summary>
+    /// <remarks>
+    /// • Returns list of transaction records with amount, type (Payment/Refund), date, and transactionId.
+    /// </remarks>
     [HttpGet("{reservationId}")]
     [ProducesResponseType(typeof(IEnumerable<PaymentResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetByReservationId(int reservationId)
     {
         var result = await _paymentService.GetPaymentsByReservationIdAsync(reservationId);

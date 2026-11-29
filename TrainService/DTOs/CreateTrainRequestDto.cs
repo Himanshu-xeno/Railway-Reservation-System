@@ -4,32 +4,71 @@ namespace TrainService.DTOs;
 
 public class CreateTrainRequestDto
 {
+    /// <summary>
+    /// Name of train.
+    /// Letters, numbers, and spaces allowed (2-100 chars).
+    /// Example: Mumbai Rajdhani Express
+    /// </summary>
     [Required(ErrorMessage = "Train name is required")]
-    [MaxLength(100)]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Train name must be between 2 and 100 characters.")]
+    [RegularExpression(@"^[A-Za-z0-9\s]{2,100}$", ErrorMessage = "Train name can only contain letters, numbers, and spaces.")]
     public string TrainName { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Source origin station.
+    /// Only letters and spaces allowed (2-100 chars).
+    /// Example: New Delhi
+    /// </summary>
     [Required(ErrorMessage = "Source station is required")]
-    [MaxLength(100)]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Source station must be between 2 and 100 characters.")]
+    [RegularExpression(@"^[A-Za-z\s]{2,100}$", ErrorMessage = "Source station can only contain letters and spaces.")]
     public string Source { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Destination station.
+    /// Only letters and spaces allowed (2-100 chars). Must differ from source.
+    /// Example: Mumbai Central
+    /// </summary>
     [Required(ErrorMessage = "Destination station is required")]
-    [MaxLength(100)]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Destination station must be between 2 and 100 characters.")]
+    [RegularExpression(@"^[A-Za-z\s]{2,100}$", ErrorMessage = "Destination station can only contain letters and spaces.")]
     public string Destination { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Journey departure date (Format: yyyy-MM-dd).
+    /// Must be today or a future date.
+    /// Example: 2026-12-01
+    /// </summary>
     [Required(ErrorMessage = "Journey date is required")]
     public DateTime JourneyDate { get; set; }
 
+    /// <summary>
+    /// Scheduled train departure time (HH:mm:ss).
+    /// Example: 16:55:00
+    /// </summary>
     [Required(ErrorMessage = "Departure time is required")]
     public TimeSpan DepartureTime { get; set; }
 
+    /// <summary>
+    /// Scheduled train arrival time (HH:mm:ss). Cannot equal departure time.
+    /// Example: 08:35:00
+    /// </summary>
     [Required(ErrorMessage = "Arrival time is required")]
     public TimeSpan ArrivalTime { get; set; }
 
+    /// <summary>
+    /// Total seating capacity (1 - 10000).
+    /// Example: 300
+    /// </summary>
     [Required(ErrorMessage = "Total seats is required")]
-    [Range(1, int.MaxValue, ErrorMessage = "Total seats must be greater than 0")]
+    [Range(1, 10000, ErrorMessage = "Total seats must be between 1 and 10000.")]
     public int TotalSeats { get; set; }
 
+    /// <summary>
+    /// Ticket base fare per passenger (0.01 - 100000.00).
+    /// Example: 2150.00
+    /// </summary>
     [Required(ErrorMessage = "Fare is required")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "Fare must be greater than 0")]
+    [Range(0.01, 100000.0, ErrorMessage = "Fare must be between 0.01 and 100000.00.")]
     public decimal Fare { get; set; }
 }

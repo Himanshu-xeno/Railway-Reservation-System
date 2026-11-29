@@ -51,10 +51,8 @@ public class GlobalExceptionMiddleware
             ForbiddenException forbidden => (HttpStatusCode.Forbidden, forbidden.Message),
             NotFoundException notFound => (HttpStatusCode.NotFound, notFound.Message),
             ConflictException conflict => (HttpStatusCode.Conflict, conflict.Message),
-            //occurs when calling another service.
-            //UserService -> calls BookingService -> BookingService Down
-            //response : 503 service unreachable
-            HttpRequestException httpEx => (HttpStatusCode.ServiceUnavailable, "Downstream service is currently unavailable."),
+            // Handles EF Core concurrency conflicts gracefully without returning 500
+            Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (HttpStatusCode.Conflict, "A concurrency conflict occurred. The resource was modified by another operation. Please retry."),
             _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred. Please try again later.")
             //Any other exception(default case)
         };

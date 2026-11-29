@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Shared.Common;
 using Shared.Settings;
 using System.Text;
+using Yarp.ReverseProxy.Forwarder;
 
 //create,config asp.net core app
 var builder = WebApplication.CreateBuilder(args);   //creates ASP.NET application
@@ -182,6 +184,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // 8. YARP Reverse Proxy handles routing of all incoming API requests
+// Downstream HTTP responses and status codes (400, 401, 403, 404, 409, 500) are forwarded directly to the client
 app.MapReverseProxy();
 
 app.Run();

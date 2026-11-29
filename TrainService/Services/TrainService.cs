@@ -35,9 +35,20 @@ public class TrainService : ITrainService
 
     public async Task<IEnumerable<TrainResponseDto>> SearchTrainsAsync(string source, string destination, DateTime journeyDate)
     {
-        if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(destination))
+        if (string.IsNullOrWhiteSpace(source) ||
+            string.IsNullOrWhiteSpace(destination))
         {
-            throw new BadRequestException("Source and destination must not be empty.");
+            throw new BadRequestException(
+                "Source and destination must not be empty.");
+        }
+
+        if (string.Equals(
+                source.Trim(),
+                destination.Trim(),
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new BadRequestException(
+                "Source and destination stations cannot be the same.");
         }
 
         var trains = await _trainRepository.SearchTrainsAsync(source.Trim(), destination.Trim(), journeyDate);

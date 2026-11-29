@@ -1,4 +1,6 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -6,6 +8,7 @@ using ReservationService.Data;
 using ReservationService.Middleware;
 using ReservationService.Repositories;
 using ReservationService.Services;
+using Shared.Common;
 using Shared.Settings;
 using System.Text;
 
@@ -62,7 +65,22 @@ builder.Services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
 builder.Services.AddScoped<IReservationService, ReservationService.Services.ReservationService>();
 
 // 6. Add Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Standardize model validation error response format to match ErrorResponse
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(e => e.Value!.Errors.Select(err => string.IsNullOrEmpty(err.ErrorMessage) ? "Invalid input format." : err.ErrorMessage))
+                .ToList();
+
+            var combinedMessage = string.Join("; ", errors);
+            var errorResponse = new ErrorResponse(StatusCodes.Status400BadRequest, combinedMessage);
+            return new BadRequestObjectResult(errorResponse);
+        };
+    });
 builder.Services.AddEndpointsApiExplorer();
 
 // 7. Configure Swagger with JWT Bearer
@@ -74,6 +92,13 @@ builder.Services.AddSwaggerGen(c =>
         Version     = "v1",
         Description = "Ticket Booking, PNR Search, and Cancellation Service"
     });
+
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath);
+    }
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {

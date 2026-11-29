@@ -1,9 +1,12 @@
+using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using PaymentService.Data;
 using PaymentService.Middleware;
 using PaymentService.Repositories;
 using PaymentService.Services;
+using Shared.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +19,22 @@ builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IPaymentService, PaymentService.Services.PaymentService>();
 
 // 3. Add Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Standardize model validation error response format to match ErrorResponse
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(e => e.Value!.Errors.Select(err => string.IsNullOrEmpty(err.ErrorMessage) ? "Invalid input format." : err.ErrorMessage))
+                .ToList();
+
+            var combinedMessage = string.Join("; ", errors);
+            var errorResponse = new ErrorResponse(StatusCodes.Status400BadRequest, combinedMessage);
+            return new BadRequestObjectResult(errorResponse);
+        };
+    });
 builder.Services.AddEndpointsApiExplorer();
 
 // 4. Configure Swagger
@@ -28,6 +46,13 @@ builder.Services.AddSwaggerGen(c =>
         Version = "v1",
         Description = "Simulated Payment and Refund Service"
     });
+
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath);
+    }
 });
 
 var app = builder.Build();

@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PaymentService</name>
+    </assembly>
+    <members>
+        <member name="M:PaymentService.Controllers.PaymentController.ProcessPayment(PaymentService.DTOs.ProcessPaymentRequestDto)">
+            <summary>
+            Process a payment for a booking reservation.
+            </summary>
+            <remarks>
+            Validation Rules:
+            • ReservationId: Required, positive integer
+            • Amount: Required, must be greater than zero
+            
+            Business Rules:
+            • Reservation must exist in system.
+            • Reservation cannot be paid twice (duplicate payment rejected with 409 Conflict).
+            • Generates a unique transaction identifier (e.g. TXN...).
+            • Creates a payment record with status 'Success'.
+            </remarks>
+        </member>
+        <member name="M:PaymentService.Controllers.PaymentController.RefundPayment(System.Int32,PaymentService.DTOs.RefundPaymentRequestDto)">
+            <summary>
+            Process a refund for a cancelled reservation using path parameter.
+            </summary>
+            <remarks>
+            Validation Rules:
+            • ReservationId: Required, positive integer
+            • Amount: Required, must be greater than zero
+            
+            Business Rules:
+            • Original reservation must have a successful payment.
+            • Refund cannot exceed original payment amount.
+            • Duplicate refund for the same reservation is rejected with 409 Conflict.
+            • Generates a unique refund transaction ID (e.g. REF...).
+            </remarks>
+        </member>
+        <member name="M:PaymentService.Controllers.PaymentController.Refund(PaymentService.DTOs.RefundRequestWithReservationDto)">
+            <summary>
+            Process a refund for a cancelled reservation using request body.
+            </summary>
+            <remarks>
+            Validation &amp; Business Rules:
+            • ReservationId &amp; Amount required and positive.
+            • Validates against original payment and prevents duplicate refunds.
+            </remarks>
+        </member>
+        <member name="M:PaymentService.Controllers.PaymentController.GetByReservationId(System.Int32)">
+            <summary>
+            Retrieve all payment and refund records for a given reservation ID.
+            </summary>
+            <remarks>
+            • Returns list of transaction records with amount, type (Payment/Refund), date, and transactionId.
+            </remarks>
+        </member>
+        <member name="T:PaymentService.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentService.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentService.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentService.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="P:PaymentService.DTOs.ProcessPaymentRequestDto.ReservationId">
+            <summary>
+            ID of the reservation being paid for. Must exist in system.
+            Example: 1
+            </summary>
+        </member>
+        <member name="P:PaymentService.DTOs.ProcessPaymentRequestDto.Amount">
+            <summary>
+            Total payment amount. Must be greater than zero and match reservation fare.
+            Example: 2150.00
+            </summary>
+        </member>
+        <member name="P:PaymentService.DTOs.RefundPaymentRequestDto.Amount">
+            <summary>
+            Amount to be refunded. Must be positive and cannot exceed original paid amount.
+            Example: 1935.00
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

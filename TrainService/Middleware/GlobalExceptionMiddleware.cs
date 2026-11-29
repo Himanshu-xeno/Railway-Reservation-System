@@ -40,7 +40,8 @@ public class GlobalExceptionMiddleware
             ForbiddenException forbidden => (HttpStatusCode.Forbidden, forbidden.Message),
             NotFoundException notFound => (HttpStatusCode.NotFound, notFound.Message),
             ConflictException conflict => (HttpStatusCode.Conflict, conflict.Message),
-            HttpRequestException => (HttpStatusCode.ServiceUnavailable, "Downstream service is currently unavailable."),
+            // Handles EF Core concurrency exceptions (e.g. RowVersion seat overbooking collision)
+            Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (HttpStatusCode.Conflict, "A concurrency conflict occurred. Seats may have been modified by another request. Please retry."),
             _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred. Please try again later.")
         };
 
