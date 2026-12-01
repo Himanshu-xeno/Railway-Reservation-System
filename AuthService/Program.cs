@@ -20,8 +20,12 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // 2. Configure JWT Settings
+//Needs JWT to validate incoming req
+//read jwt config from appsettings.json
 var jwtSection = builder.Configuration.GetSection("JwtSettings");
+//register those settings for injection
 builder.Services.Configure<JwtSettings>(jwtSection);
+//convert config into JwtSettings obj - provide fallback if not loaded
 var jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings();
 
 // 3. Configure Authentication & JWT Bearer

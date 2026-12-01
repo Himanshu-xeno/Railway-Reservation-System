@@ -33,14 +33,14 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer           = true,
-        ValidateAudience         = true,
+        ValidateIssuer           = true,    //who created jwt token (reservationService)
+        ValidateAudience         = true,    //who is going to take it
         ValidateLifetime         = true,
         ValidateIssuerSigningKey = true,
         ValidIssuer              = jwtSettings.Issuer,
         ValidAudience            = jwtSettings.Audience,
         IssuerSigningKey         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
-        ClockSkew                = TimeSpan.Zero
+        ClockSkew                = TimeSpan.Zero    //No extra time after deactivation
     };
 });
 

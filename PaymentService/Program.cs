@@ -1,16 +1,17 @@
 using System.Reflection;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc; //gives ControllerBase, IActionResult, ApiController, HttpGet (controllers)
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi.Models; //swagger documentation
 using PaymentService.Data;
 using PaymentService.Middleware;
 using PaymentService.Repositories;
 using PaymentService.Services;
 using Shared.Common;
 
+//Building the WebApplication
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configure Database Context
+// 1. Configure Database Context - registering db
 builder.Services.AddDbContext<PaymentDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -22,6 +23,7 @@ builder.Services.AddScoped<IPaymentService, PaymentService.Services.PaymentServi
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
+        //runs when validation fails
         // Standardize model validation error response format to match ErrorResponse
         options.InvalidModelStateResponseFactory = context =>
         {
@@ -35,6 +37,7 @@ builder.Services.AddControllers()
             return new BadRequestObjectResult(errorResponse);
         };
     });
+    //without this swagger not able to find endpoints
 builder.Services.AddEndpointsApiExplorer();
 
 // 4. Configure Swagger
@@ -55,6 +58,7 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
+//Build application
 var app = builder.Build();
 
 // 5. Ensure DB created
@@ -82,8 +86,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+//adds custom middleware into ASP.net request pipeline
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
+//Find all Controller classes and connect their routes to URLs.
 app.MapControllers();
 
+//Start the web server and begin listening for requests. (kestrel web server)
 app.Run();
