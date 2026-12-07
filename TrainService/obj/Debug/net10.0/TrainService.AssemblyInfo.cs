@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TrainService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f2510f688b405ea11da1bf9082e0beffb3c67d04")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f172e2eb980bf92d1c678ba151139ed52cdbda54")]
 [assembly: System.Reflection.AssemblyProductAttribute("TrainService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TrainService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

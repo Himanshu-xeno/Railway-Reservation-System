@@ -24,10 +24,13 @@ public class ReservationController : ControllerBase
 
     private int GetCurrentUserId()
     {
+        //read User Id from JWT claims
         var value = User.FindFirst("UserId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        //Converts claim value into integer
         return int.TryParse(value, out var id) ? id : 0;
     }
 
+    //Get the user's role from claims
     private string GetCurrentUserRole()
         => User.FindFirst(ClaimTypes.Role)?.Value ?? User.FindFirst("Role")?.Value ?? string.Empty;
 
@@ -68,6 +71,7 @@ public class ReservationController : ControllerBase
     /// • Upon successful payment simulation, booking status becomes 'Confirmed' and unique PNR is issued.
     /// </remarks>
     [HttpPost]
+    //Used for Swagger documentation
     [ProducesResponseType(typeof(BookingResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]

@@ -1,5 +1,7 @@
 namespace ReservationService.DTOs;
 
+//Using when to return booking info to client
+
 public class BookingResponseDto
 {
     public int ReservationId { get; set; }

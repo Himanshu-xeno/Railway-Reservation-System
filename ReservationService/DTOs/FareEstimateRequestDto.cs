@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ReservationService.DTOs;
 
+//Used to calculate total fare before booking
 public class FareEstimateRequestDto
 {
     [Required(ErrorMessage = "Train ID is required")]

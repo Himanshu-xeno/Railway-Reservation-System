@@ -2,21 +2,21 @@ using AuthService.Data;
 using AuthService.DTOs;
 using AuthService.Models;
 using AuthService.Repositories;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Options; //reading config from appsettings.json 
+using Microsoft.IdentityModel.Tokens;   //Jwt token generation
 using Shared.Constants;
 using Shared.Exceptions;
 using Shared.Settings;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
+using System.Security.Claims;   //add claims
+using System.Text;  //Converting string secret key to bytes
 using System.Text.RegularExpressions;
 
 namespace AuthService.Services;
 
 public class AuthService : IAuthService
 {
-    //stores repository object
+    //stores repository object : use for db ops
     private readonly IUserRepository _userRepository;
     //stores jwt config(settings)
     private readonly JwtSettings _jwtSettings;
@@ -28,7 +28,9 @@ public class AuthService : IAuthService
         IUserRepository userRepository,
         IOptions<JwtSettings> jwtOptions)
     {
+        //store repo in field
         _userRepository = userRepository;
+        //extract value from appSettings
         _jwtSettings = jwtOptions.Value;
     }
 

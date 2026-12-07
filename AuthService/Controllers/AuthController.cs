@@ -7,10 +7,10 @@ using System.Security.Claims;
 
 namespace AuthService.Controllers;
 
-//Webapi controller 
+//This is a Webapi controller (automatic model validation, request data binding, Automatic status response for invalid model data)
 [ApiController]
-[Route("api/[controller]")] //AuthController -> /api/auth
-public class AuthController : ControllerBase
+[Route("api/[controller]")] //AuthController -> /api/auth (define common URL prefix)
+public class AuthController : ControllerBase //(provide methods for return responses)
 {
     //Private variable storing service object.
     private readonly IAuthService _authService;
@@ -63,7 +63,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
+    public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)    //recieve registration data from req. body
     {
         //service call 
         var response = await _authService.RegisterAsync(request);
@@ -88,6 +88,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+    //IActionResult : HTTP responses
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
         var response = await _authService.LoginAsync(request);
@@ -112,7 +113,7 @@ public class AuthController : ControllerBase
     //Get info about current logged user
     public async Task<IActionResult> GetCurrentUser()
     {
-        //read UserId from JWT token
+        //read UserId from JWT token - bcoz a user coulf try to send another person ID and access profile
         //Fallback : If UserId claim is missing, look for: NameIdentifier instead.
         var userIdClaim = User.FindFirst("UserId")?.Value 
             ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AuthService</name>
+    </assembly>
+    <members>
+        <member name="M:AuthService.Controllers.AuthController.Register(AuthService.DTOs.RegisterRequestDto)">
+            <summary>
+            Register a new user account.
+            </summary>
+            <remarks>
+            Validation Rules:
+            
+            • Name:
+              - Required
+              - 2–100 characters
+              - Letters and spaces only
+            
+            • Email:
+              - Required
+              - Valid email format
+              - Must be unique across the system
+            
+            • Password:
+              - Required
+              - 8–50 characters
+              - Must contain at least one uppercase letter
+              - Must contain at least one lowercase letter
+              - Must contain at least one number
+              - Must contain at least one special character
+            
+            • Phone:
+              - Optional
+              - If provided: exactly 10 digits starting with 6, 7, 8, or 9
+            
+            • Role:
+              - 'User' or 'Admin' (Default: 'User')
+            
+            Business Rules:
+            • Duplicate email is rejected with 409 Conflict.
+            • Passwords are securely hashed with BCrypt before storage.
+            </remarks>
+        </member>
+        <member name="M:AuthService.Controllers.AuthController.Login(AuthService.DTOs.LoginRequestDto)">
+            <summary>
+            Authenticate user credentials and return a signed JWT token.
+            </summary>
+            <remarks>
+            Validation Rules:
+            • Email: Required, valid email format
+            • Password: Required
+            
+            Business Rules:
+            • If credentials are invalid, returns 401 Unauthorized.
+            • Generated JWT token contains UserId, Email, and Role claims.
+            </remarks>
+        </member>
+        <member name="M:AuthService.Controllers.AuthController.GetCurrentUser">
+            <summary>
+            Get details of the currently authenticated user.
+            </summary>
+            <remarks>
+            Authentication Rules:
+            • Requires a valid Bearer JWT token in the Authorization header.
+            • Extracts UserId and Role from token claims.
+            </remarks>
+        </member>
+        <member name="T:AuthService.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthService.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthService.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthService.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="P:AuthService.DTOs.LoginRequestDto.Email">
+            <summary>
+            Registered email address of user.
+            Example: priya@example.com
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.LoginRequestDto.Password">
+            <summary>
+            Account password.
+            Example: Priya@123
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.RegisterRequestDto.Name">
+            <summary>
+            Full name of user.
+            Only letters and spaces allowed.
+            Length: 2-100 characters.
+            Example: Himanshu Tiwari
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.RegisterRequestDto.Email">
+            <summary>
+            User email address.
+            Must be a valid email format and unique in system.
+            Example: himanshu@example.com
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.RegisterRequestDto.Password">
+            <summary>
+            User password.
+            Minimum 8 characters (8-50).
+            Must contain uppercase, lowercase, number, and special character.
+            Example: Password@123
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.RegisterRequestDto.Phone">
+            <summary>
+            Phone number.
+            Optional. If provided, must contain exactly 10 digits starting with 6, 7, 8, or 9.
+            Example: 9876543210
+            </summary>
+        </member>
+        <member name="P:AuthService.DTOs.RegisterRequestDto.Role">
+            <summary>
+            User role in system.
+            Allowed values: 'User' or 'Admin'. Default: 'User'.
+            Example: User
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

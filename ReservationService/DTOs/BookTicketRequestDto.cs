@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ReservationService.DTOs;
 
+
+//Using when a user books tickets
 public class BookTicketRequestDto
 {
     /// <summary>

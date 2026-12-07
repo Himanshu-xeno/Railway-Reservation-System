@@ -1,0 +1,224 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TrainService</name>
+    </assembly>
+    <members>
+        <member name="M:TrainService.Controllers.TrainController.GetAll">
+            <summary>
+            Get all trains
+            </summary>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.Search(System.String,System.String,System.DateTime)">
+            <summary>
+            Search active trains by source station, destination station, and journey date.
+            </summary>
+            <remarks>
+            Validation &amp; Business Rules:
+            • Source Station: Required, non-empty.
+            • Destination Station: Required, non-empty.
+            • Source and Destination cannot be the same (e.g. searching with Source = "Delhi" and Destination = "Delhi" is rejected with 400 Bad Request).
+            • Journey Date: Required, date format must be yyyy-MM-dd (e.g. 2026-12-01).
+            • Returns only Active trains traveling on the specified date.
+            </remarks>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.GetById(System.Int32)">
+            <summary>
+            Get train details by train ID.
+            </summary>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.CheckAvailability(System.Int32)">
+            <summary>
+            Check available seat inventory and current fare for a train.
+            </summary>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.Create(TrainService.DTOs.CreateTrainRequestDto)">
+            <summary>
+            Create a new train schedule (Admin only).
+            </summary>
+            <remarks>
+            Validation Rules:
+            • Train Name: Required, 2-100 characters, letters, numbers, spaces only
+            • Source Station: Required, 2-100 characters, letters and spaces only
+            • Destination Station: Required, 2-100 characters, letters and spaces only
+            • Journey Date: Required, today or future date only (Format: yyyy-MM-dd, e.g. 2026-12-01)
+            • Departure Time: Required, valid time of day (HH:mm:ss, e.g. 06:00:00)
+            • Arrival Time: Required, valid time of day (HH:mm:ss, e.g. 14:00:00)
+            • Total Seats: Required, range 1 - 10000
+            • Fare: Required, range 0.01 - 100000.00
+            
+            Business Rules:
+            • Source and Destination cannot be the same.
+            • Departure Time and Arrival Time cannot be identical.
+            • Journey Date cannot be in the past (Format: yyyy-MM-dd, e.g. 2026-12-01).
+            • AvailableSeats is automatically initialized equal to TotalSeats.
+            • Train is created with Status = 'Active'.
+            </remarks>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.Update(System.Int32,TrainService.DTOs.UpdateTrainRequestDto)">
+            <summary>
+            Update existing train details, seat capacity, or fare (Admin only).
+            </summary>
+            <remarks>
+            Validation &amp; Business Rules:
+            • Source and Destination cannot be the same.
+            • Journey Date format must be yyyy-MM-dd (e.g. 2026-12-01).
+            • Available seats must be between 0 and TotalSeats.
+            • Total seats and fare must be greater than zero.
+            • Status must be 'Active' or 'Inactive'.
+            </remarks>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.Deactivate(System.Int32)">
+            <summary>
+            Soft-delete / deactivate a train (Admin only).
+            </summary>
+            <remarks>
+            Business Rules:
+            • Soft Delete is used: sets train status to 'Inactive'.
+            • Deleted/inactive trains are immediately blocked from new bookings and search results.
+            </remarks>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.ReserveSeats(TrainService.DTOs.ReserveSeatsRequestDto)">
+            <summary>
+            Reserve seats for a booking (Supports both internal and direct route)
+            </summary>
+        </member>
+        <member name="M:TrainService.Controllers.TrainController.ReleaseSeats(TrainService.DTOs.ReleaseSeatsRequestDto)">
+            <summary>
+            Release reserved seats upon cancellation or booking failure
+            </summary>
+        </member>
+        <member name="T:TrainService.Data.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:TrainService.Data.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:TrainService.Data.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:TrainService.Data.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.TrainName">
+            <summary>
+            Name of train.
+            Letters, numbers, and spaces allowed (2-100 chars).
+            Example: Mumbai Rajdhani Express
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.Source">
+            <summary>
+            Source origin station.
+            Only letters and spaces allowed (2-100 chars).
+            Example: New Delhi
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.Destination">
+            <summary>
+            Destination station.
+            Only letters and spaces allowed (2-100 chars). Must differ from source.
+            Example: Mumbai Central
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.JourneyDate">
+            <summary>
+            Journey departure date (Format: yyyy-MM-dd).
+            Must be today or a future date.
+            Example: 2026-12-01
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.DepartureTime">
+            <summary>
+            Scheduled train departure time (HH:mm:ss).
+            Example: 16:55:00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.ArrivalTime">
+            <summary>
+            Scheduled train arrival time (HH:mm:ss). Cannot equal departure time.
+            Example: 08:35:00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.TotalSeats">
+            <summary>
+            Total seating capacity (1 - 10000).
+            Example: 300
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.CreateTrainRequestDto.Fare">
+            <summary>
+            Ticket base fare per passenger (0.01 - 100000.00).
+            Example: 2150.00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.TrainName">
+            <summary>
+            Name of train.
+            Letters, numbers, and spaces allowed (2-100 chars).
+            Example: Mumbai Rajdhani Express
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.Source">
+            <summary>
+            Source origin station.
+            Letters and spaces only (2-100 chars).
+            Example: New Delhi
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.Destination">
+            <summary>
+            Destination station.
+            Letters and spaces only (2-100 chars). Must differ from source.
+            Example: Mumbai Central
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.JourneyDate">
+            <summary>
+            Journey departure date (Format: yyyy-MM-dd).
+            Example: 2026-12-01
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.DepartureTime">
+            <summary>
+            Scheduled departure time (HH:mm:ss).
+            Example: 16:55:00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.ArrivalTime">
+            <summary>
+            Scheduled arrival time (HH:mm:ss).
+            Example: 08:35:00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.TotalSeats">
+            <summary>
+            Total seating capacity (1 - 10000).
+            Example: 300
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.AvailableSeats">
+            <summary>
+            Available seating count (0 to TotalSeats).
+            Example: 250
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.Fare">
+            <summary>
+            Ticket base fare per passenger (0.01 - 100000.00).
+            Example: 2150.00
+            </summary>
+        </member>
+        <member name="P:TrainService.DTOs.UpdateTrainRequestDto.Status">
+            <summary>
+            Train active status: 'Active' or 'Inactive'.
+            Example: Active
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

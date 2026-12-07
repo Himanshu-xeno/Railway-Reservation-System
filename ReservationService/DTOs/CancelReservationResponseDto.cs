@@ -1,5 +1,6 @@
 namespace ReservationService.DTOs;
 
+//used to return cancellation details
 public class CancelReservationResponseDto
 {
     public string Message { get; set; } = string.Empty;

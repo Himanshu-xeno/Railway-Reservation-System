@@ -251,3 +251,7 @@ C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\o
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\obj\Debug\net10.0\Tests.genruntimeconfig.cache
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\obj\Debug\net10.0\ref\Tests.dll
 C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\obj\Debug\net10.0\Tests.sourcelink.json
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\bin\Debug\net10.0\AuthService.xml
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\bin\Debug\net10.0\TrainService.xml
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\bin\Debug\net10.0\ReservationService.xml
+C:\Users\hishashi\OneDrive - Capgemini\Desktop\Railway Resevation System\Tests\bin\Debug\net10.0\PaymentService.xml
