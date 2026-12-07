@@ -2,8 +2,6 @@
 
 using AuthService.Models;
 using Shared.Constants;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace AuthService.Data;
 
@@ -52,14 +50,23 @@ public static class AuthDbSeeder
 
     public static string HashPassword(string password)
     {
-        using var sha256 = SHA256.Create();
-        var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password + "RailwaySaltSecret2026"));
-        return Convert.ToBase64String(hashedBytes);
+        return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 11);
     }
 
     public static bool VerifyPassword(string password, string storedHash)
     {
-        var newHash = HashPassword(password);
-        return string.Equals(newHash, storedHash, StringComparison.Ordinal);
+        if (string.IsNullOrWhiteSpace(storedHash))
+        {
+            return false;
+        }
+
+        try
+        {
+            return BCrypt.Net.BCrypt.Verify(password, storedHash);
+        }
+        catch (BCrypt.Net.SaltParseException)
+        {
+            return false;
+        }
     }
 }

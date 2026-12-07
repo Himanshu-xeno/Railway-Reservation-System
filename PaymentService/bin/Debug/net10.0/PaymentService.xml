@@ -84,6 +84,11 @@
             Example: 1935.00
             </summary>
         </member>
+        <member name="T:PaymentService.Middleware.ServiceKeyAuthAttribute">
+            <summary>
+            Validates the shared X-Service-Key header for service-to-service endpoints.
+            </summary>
+        </member>
         <member name="T:Program">
             <summary>
             Auto-generated public partial Program class for top-level statement apps.

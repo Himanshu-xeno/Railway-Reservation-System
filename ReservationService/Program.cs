@@ -22,6 +22,15 @@ builder.Services.AddDbContext<ReservationDbContext>(options =>
 var jwtSection = builder.Configuration.GetSection("JwtSettings");
 builder.Services.Configure<JwtSettings>(jwtSection);
 var jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings();
+if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 32)
+{
+    throw new InvalidOperationException("JwtSettings:SecretKey must be configured via user-secrets or environment variables (minimum 32 characters).");
+}
+var serviceApiKey = builder.Configuration["ServiceAuth:ApiKey"];
+if (string.IsNullOrWhiteSpace(serviceApiKey))
+{
+    throw new InvalidOperationException("ServiceAuth:ApiKey must be configured via user-secrets or environment variables.");
+}
 
 // 3. Configure JWT Authentication
 builder.Services.AddAuthentication(options =>
@@ -52,11 +61,13 @@ var serviceUrls = builder.Configuration.GetSection("ServiceUrls");
 builder.Services.AddHttpClient<ITrainClient, TrainClient>(client =>
 {
     client.BaseAddress = new Uri(serviceUrls["TrainService"] ?? "http://localhost:7002");
+    client.DefaultRequestHeaders.Add(ServiceAuthSettings.HeaderName, serviceApiKey);
 });
 
 builder.Services.AddHttpClient<IPaymentClient, PaymentClient>(client =>
 {
     client.BaseAddress = new Uri(serviceUrls["PaymentService"] ?? "http://localhost:7004");
+    client.DefaultRequestHeaders.Add(ServiceAuthSettings.HeaderName, serviceApiKey);
 });
 
 // 5. Register Repositories and Services

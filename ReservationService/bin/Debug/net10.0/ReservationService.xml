@@ -26,7 +26,8 @@
             • Journey date must be yyyy-MM-dd (e.g. 2026-12-01) and cannot be in the past.
             • Sufficient seats must be available in TrainService (prevents overbooking).
             • Same user cannot book the same train for the same date more than once.
-            • Idempotency key (optional header) prevents double booking / double charging.
+            • Idempotency-Key header is REQUIRED (400 Bad Request if missing or empty). Simple manual keys like 'booking-001' are accepted.
+            • Same key + same payload returns the stored booking without creating a duplicate; same key + different payload returns 409 Conflict.
             • Upon successful payment simulation, booking status becomes 'Confirmed' and unique PNR is issued.
             </remarks>
         </member>

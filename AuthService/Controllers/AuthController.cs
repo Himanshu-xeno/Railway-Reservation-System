@@ -51,7 +51,8 @@ public class AuthController : ControllerBase //(provide methods for return respo
     ///   - If provided: exactly 10 digits starting with 6, 7, 8, or 9
     /// 
     /// • Role:
-    ///   - 'User' or 'Admin' (Default: 'User')
+    ///   - Always assigned as 'User' during public registration
+    ///   - Admin self-registration is rejected (400 Bad Request)
     /// 
     /// Business Rules:
     /// • Duplicate email is rejected with 409 Conflict.

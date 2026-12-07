@@ -22,6 +22,14 @@ builder.Services.AddDbContext<TrainDbContext>(options =>
 var jwtSection = builder.Configuration.GetSection("JwtSettings");
 builder.Services.Configure<JwtSettings>(jwtSection);
 var jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings();
+if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 32)
+{
+    throw new InvalidOperationException("JwtSettings:SecretKey must be configured via user-secrets or environment variables (minimum 32 characters).");
+}
+if (string.IsNullOrWhiteSpace(builder.Configuration["ServiceAuth:ApiKey"]))
+{
+    throw new InvalidOperationException("ServiceAuth:ApiKey must be configured via user-secrets or environment variables.");
+}
 
 // 3. Configure Authentication & JWT Bearer
 builder.Services.AddAuthentication(options =>

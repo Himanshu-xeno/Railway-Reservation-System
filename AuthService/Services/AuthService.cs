@@ -83,24 +83,25 @@ public class AuthService : IAuthService
                 "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.");
         }
 
-        // Validate role if specified
-        if (!string.IsNullOrWhiteSpace(request.Role) &&
-            !string.Equals(request.Role, Roles.Admin, StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(request.Role, Roles.User, StringComparison.OrdinalIgnoreCase))
+        // Prevent Admin self-registration; public registration only allows User role
+        if (!string.IsNullOrWhiteSpace(request.Role))
         {
-            throw new BadRequestException("Invalid role specified. Allowed roles are 'User' or 'Admin'.");
+            if (string.Equals(request.Role.Trim(), Roles.Admin, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BadRequestException("Admin self-registration is not allowed. Public registration only creates User accounts.");
+            }
+
+            if (!string.Equals(request.Role.Trim(), Roles.User, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BadRequestException("Invalid role specified. Public registration only allows 'User'.");
+            }
         }
 
-        // 3. Hash password - storing the HashPassword
+        // 3. Hash password using BCrypt - storing the HashPassword
         var passwordHash = AuthDbSeeder.HashPassword(request.Password);
 
-        // 4. Determine role (default to User)
-        var role = string.Equals(
-            request.Role,
-            Roles.Admin,
-            StringComparison.OrdinalIgnoreCase)
-            ? Roles.Admin
-            : Roles.User;
+        // 4. Always assign the User role during public registration (Admin is restricted to seeding)
+        var role = Roles.User;
 
         // 5. Create user object(user entity)
         var user = new User

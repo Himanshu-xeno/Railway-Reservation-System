@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shared.Common;
 using Shared.Constants;
 using TrainService.DTOs;
+using TrainService.Middleware;
 using TrainService.Services;
 
 namespace TrainService.Controllers;
@@ -167,12 +168,13 @@ public class TrainController : ControllerBase
     }
 
     /// <summary>
-    /// Reserve seats for a booking (Supports both internal and direct route)
+    /// Reserve seats for a booking (Service-to-service authenticated via X-Service-Key)
     /// </summary>
     [HttpPost("reserve-seats")]
-    [AllowAnonymous]
+    [ServiceKeyAuth]
     [ProducesResponseType(typeof(ReserveSeatsResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
@@ -183,12 +185,13 @@ public class TrainController : ControllerBase
     }
 
     /// <summary>
-    /// Release reserved seats upon cancellation or booking failure
+    /// Release reserved seats upon cancellation or booking failure (Service-to-service authenticated via X-Service-Key)
     /// </summary>
     [HttpPost("release-seats")]
-    [AllowAnonymous]
+    [ServiceKeyAuth]
     [ProducesResponseType(typeof(ReleaseSeatsResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]

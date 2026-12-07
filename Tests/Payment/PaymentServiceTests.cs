@@ -101,6 +101,10 @@ public class PaymentServiceTests
     public async Task RefundPayment_WithValidRefundRequest_ReturnsRefundRecord()
     {
         // Arrange
+        _paymentRepoMock.Setup(r => r.GetByReservationIdAsync(301)).ReturnsAsync(new List<PayModel>
+        {
+            new() { PaymentId = 1, ReservationId = 301, Amount = 1000m, PaymentType = "Payment", PaymentStatus = "Success" }
+        });
         _paymentRepoMock.Setup(r => r.HasSuccessfulPaymentAsync(301)).ReturnsAsync(true);
         _paymentRepoMock.Setup(r => r.HasSuccessfulRefundAsync(301)).ReturnsAsync(false);
 
@@ -136,6 +140,10 @@ public class PaymentServiceTests
     public void RefundPayment_AlreadyRefunded_ThrowsConflictException()
     {
         // Arrange
+        _paymentRepoMock.Setup(r => r.GetByReservationIdAsync(303)).ReturnsAsync(new List<PayModel>
+        {
+            new() { PaymentId = 2, ReservationId = 303, Amount = 500m, PaymentType = "Payment", PaymentStatus = "Success" }
+        });
         _paymentRepoMock.Setup(r => r.HasSuccessfulPaymentAsync(303)).ReturnsAsync(true);
         _paymentRepoMock.Setup(r => r.HasSuccessfulRefundAsync(303)).ReturnsAsync(true); // already refunded
 

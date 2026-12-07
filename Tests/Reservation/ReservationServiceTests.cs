@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using NUnit.Framework;
 using ReservationService.DTOs;
@@ -359,5 +360,95 @@ public class ReservationServiceTests
 
         // Act & Assert
         Assert.ThrowsAsync<ConflictException>(() => _svc.BookTicketAsync(1, "conflict-key", request));
+    }
+
+    [Test]
+    public void BookTicket_MissingOrEmptyIdempotencyKey_ThrowsBadRequestException()
+    {
+        var request = new BookTicketRequestDto
+        {
+            TrainId = 1,
+            Passengers = new List<PassengerDto>
+            {
+                new() { PassengerName = "Alice", Age = 28, Gender = "Female" }
+            }
+        };
+
+        Assert.ThrowsAsync<BadRequestException>(() => _svc.BookTicketAsync(1, "", request));
+        Assert.ThrowsAsync<BadRequestException>(() => _svc.BookTicketAsync(1, "   ", request));
+    }
+
+    [Test]
+    public async Task BookTicket_ManualSimpleIdempotencyKey_Booking001_Succeeds()
+    {
+        var trainInfo = new TrainInfoDto
+        {
+            TrainId = 1, TrainName = "Express", Status = "Active",
+            JourneyDate = DateTime.UtcNow.AddDays(5), Fare = 1000m, AvailableSeats = 50
+        };
+
+        _trainClientMock.Setup(c => c.GetTrainByIdAsync(1)).ReturnsAsync(trainInfo);
+        _trainClientMock.Setup(c => c.ReserveSeatsAsync(1, 1)).ReturnsAsync(true);
+        _idempotencyRepoMock.Setup(r => r.GetAsync(1, "booking-001")).ReturnsAsync((IdempModel?)null);
+        _idempotencyRepoMock.Setup(r => r.CreateAsync(It.IsAny<IdempModel>())).ReturnsAsync(new IdempModel { Id = 1 });
+        _idempotencyRepoMock.Setup(r => r.UpdateAsync(It.IsAny<IdempModel>())).Returns(Task.CompletedTask);
+        _reservationRepoMock.Setup(r => r.ExistsPnrAsync(It.IsAny<string>())).ReturnsAsync(false);
+        _reservationRepoMock.Setup(r => r.CreateAsync(It.IsAny<ResModel>())).ReturnsAsync((ResModel res) => { res.ReservationId = 99; return res; });
+        _reservationRepoMock.Setup(r => r.UpdateAsync(It.IsAny<ResModel>())).Returns(Task.CompletedTask);
+        _paymentClientMock.Setup(c => c.ProcessPaymentAsync(99, 1000m)).ReturnsAsync(new PaymentResultDto { Success = true });
+
+        var request = new BookTicketRequestDto
+        {
+            TrainId = 1,
+            Passengers = new List<PassengerDto> { new() { PassengerName = "Alice", Age = 28, Gender = "Female" } }
+        };
+
+        var result = await _svc.BookTicketAsync(1, "booking-001", request);
+
+        Assert.That(result.BookingStatus, Is.EqualTo("Confirmed"));
+        Assert.That(result.ReservationId, Is.EqualTo(99));
+    }
+
+    [Test]
+    public void BookTicket_ConcurrentDuplicateInsert_ThrowsConflictExceptionSafely()
+    {
+        var trainInfo = new TrainInfoDto
+        {
+            TrainId = 1, TrainName = "Express", Status = "Active",
+            JourneyDate = DateTime.UtcNow.AddDays(5), Fare = 1000m, AvailableSeats = 50
+        };
+
+        _trainClientMock.Setup(c => c.GetTrainByIdAsync(1)).ReturnsAsync(trainInfo);
+        _idempotencyRepoMock
+            .SetupSequence(r => r.GetAsync(1, "booking-002"))
+            .ReturnsAsync((IdempModel?)null)
+            .ReturnsAsync(new IdempModel { Id = 1, UserId = 1, IdempotencyKey = "booking-002", Status = "Processing", PayloadHash = "any" });
+
+        _idempotencyRepoMock
+            .Setup(r => r.CreateAsync(It.IsAny<IdempModel>()))
+            .ThrowsAsync(new DbUpdateException("Unique constraint violation"));
+
+        var request = new BookTicketRequestDto
+        {
+            TrainId = 1,
+            Passengers = new List<PassengerDto> { new() { PassengerName = "Alice", Age = 28, Gender = "Female" } }
+        };
+
+        Assert.ThrowsAsync<ConflictException>(() => _svc.BookTicketAsync(1, "booking-002", request));
+    }
+
+    [Test]
+    public void GetBookingByPnr_OtherUser_ThrowsForbiddenException()
+    {
+        var reservation = new ResModel
+        {
+            ReservationId = 15, PNR = "PNR2026120099", UserId = 5, TrainId = 1,
+            BookingStatus = "Confirmed", JourneyDate = DateTime.UtcNow.AddDays(5),
+            Passengers = new List<PassModel>()
+        };
+
+        _reservationRepoMock.Setup(r => r.GetByPnrAsync("PNR2026120099")).ReturnsAsync(reservation);
+
+        Assert.ThrowsAsync<ForbiddenException>(() => _svc.GetBookingByPnrAsync("PNR2026120099", 99, "User"));
     }
 }

@@ -4,6 +4,7 @@ using ReservationService.DTOs;
 using ReservationService.Services;
 using Shared.Common;
 using Shared.Constants;
+using Shared.Exceptions;
 using System.Security.Claims;
 
 namespace ReservationService.Controllers;
@@ -40,9 +41,9 @@ public class ReservationController : ControllerBase
     /// Estimate total fare before booking
     /// </summary>
     [HttpPost("fare-estimate")]
-    [AllowAnonymous]
     [ProducesResponseType(typeof(FareEstimateResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> EstimateFare([FromBody] FareEstimateRequestDto request)
@@ -67,7 +68,8 @@ public class ReservationController : ControllerBase
     /// • Journey date must be yyyy-MM-dd (e.g. 2026-12-01) and cannot be in the past.
     /// • Sufficient seats must be available in TrainService (prevents overbooking).
     /// • Same user cannot book the same train for the same date more than once.
-    /// • Idempotency key (optional header) prevents double booking / double charging.
+    /// • Idempotency-Key header is REQUIRED (400 Bad Request if missing or empty). Simple manual keys like 'booking-001' are accepted.
+    /// • Same key + same payload returns the stored booking without creating a duplicate; same key + different payload returns 409 Conflict.
     /// • Upon successful payment simulation, booking status becomes 'Confirmed' and unique PNR is issued.
     /// </remarks>
     [HttpPost]
@@ -82,8 +84,13 @@ public class ReservationController : ControllerBase
         [FromBody] BookTicketRequestDto request,
         [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey = null)
     {
+        if (string.IsNullOrWhiteSpace(idempotencyKey))
+        {
+            throw new BadRequestException("Idempotency-Key header is required.");
+        }
+
         var userId = GetCurrentUserId();
-        var booking = await _reservationService.BookTicketAsync(userId, idempotencyKey ?? string.Empty, request);
+        var booking = await _reservationService.BookTicketAsync(userId, idempotencyKey.Trim(), request);
         return StatusCode(StatusCodes.Status201Created, booking);
     }
 

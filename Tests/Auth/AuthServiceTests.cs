@@ -87,7 +87,29 @@ public class AuthServiceTests
     }
 
     [Test]
-    public async Task Register_AdminRole_CreatesAdminUser()
+    public void Register_AdminRole_ThrowsBadRequestException()
+    {
+        // Arrange
+        _userRepositoryMock
+            .Setup(r => r.ExistsByEmailAsync(It.IsAny<string>()))
+            .ReturnsAsync(false);
+
+        var request = new RegisterRequestDto
+        {
+            Name  = "Admin",
+            Email = "admin2@railway.com",
+            Password = "Admin@123",
+            Phone = "9999999999",
+            Role  = "Admin"
+        };
+
+        // Act & Assert — Admin self-registration is prevented
+        Assert.ThrowsAsync<BadRequestException>(() => _authService.RegisterAsync(request));
+        _userRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<AuthService.Models.User>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Register_WithoutRole_AssignsUserRoleAndBCryptHash()
     {
         // Arrange
         AuthService.Models.User? capturedUser = null;
@@ -99,15 +121,15 @@ public class AuthServiceTests
         _userRepositoryMock
             .Setup(r => r.CreateAsync(It.IsAny<AuthService.Models.User>()))
             .Callback<AuthService.Models.User>(u => capturedUser = u)
-            .ReturnsAsync((AuthService.Models.User u) => { u.UserId = 1; return u; });
+            .ReturnsAsync((AuthService.Models.User u) => { u.UserId = 2; return u; });
 
         var request = new RegisterRequestDto
         {
-            Name  = "Admin",
-            Email = "admin2@railway.com",
-            Password = "Admin@123",
-            Phone = "9999999999",
-            Role  = "Admin"
+            Name = "Regular User",
+            Email = "user@railway.com",
+            Password = "User@1234",
+            Phone = "9876543210",
+            Role = null
         };
 
         // Act
@@ -115,7 +137,10 @@ public class AuthServiceTests
 
         // Assert
         Assert.That(capturedUser, Is.Not.Null);
-        Assert.That(capturedUser!.Role, Is.EqualTo("Admin"));
+        Assert.That(capturedUser!.Role, Is.EqualTo("User"));
+        Assert.That(capturedUser.PasswordHash, Does.StartWith("$2"));
+        Assert.That(AuthDbSeeder.VerifyPassword("User@1234", capturedUser.PasswordHash), Is.True);
+        Assert.That(AuthDbSeeder.VerifyPassword("Wrong@1234", capturedUser.PasswordHash), Is.False);
     }
 
     // ─── Login Tests ──────────────────────────────────────────────────────────

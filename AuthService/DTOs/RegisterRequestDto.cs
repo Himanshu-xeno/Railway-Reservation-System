@@ -49,9 +49,9 @@ public class RegisterRequestDto
 
     /// <summary>
     /// User role in system.
-    /// Allowed values: 'User' or 'Admin'. Default: 'User'.
+    /// Public registration always assigns 'User'. Admin self-registration is not allowed.
     /// Example: User
     /// </summary>
-    [RegularExpression("^(User|Admin)$", ErrorMessage = "Role must be either 'User' or 'Admin'.")]
+    [RegularExpression("^User$", ErrorMessage = "Public registration only allows the 'User' role. Admin self-registration is not permitted.")]
     public string? Role { get; set; } = "User";
 }

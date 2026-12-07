@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ReservationService.DTOs;
 using ReservationService.Models;
 using ReservationService.Repositories;
@@ -51,7 +52,19 @@ public class ReservationService : IReservationService
 
     public async Task<BookingResponseDto> BookTicketAsync(int userId, string idempotencyKey, BookTicketRequestDto request)
     {
-        // 0. Passenger list validation
+        // 0. Mandatory Idempotency-Key validation (accepts simple manual keys like booking-001)
+        if (string.IsNullOrWhiteSpace(idempotencyKey))
+        {
+            throw new BadRequestException("Idempotency-Key header is required.");
+        }
+
+        idempotencyKey = idempotencyKey.Trim();
+        if (idempotencyKey.Length > 100)
+        {
+            throw new BadRequestException("Idempotency-Key must not exceed 100 characters.");
+        }
+
+        // 0b. Passenger list validation
         if (request.Passengers == null || request.Passengers.Count < 1 || request.Passengers.Count > 6)
         {
             throw new BadRequestException("Passenger count must be between 1 and 6.");
@@ -93,36 +106,36 @@ public class ReservationService : IReservationService
         var requestPayload = JsonSerializer.Serialize(new { userId, request.TrainId, request.Passengers });
         var payloadHash = ComputeHash(requestPayload);
 
-        // 3. Idempotency check
-        if (!string.IsNullOrEmpty(idempotencyKey))
+        // 3. Idempotency check (mandatory) & safe handling of concurrent duplicate requests
+        var existingRecord = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
+
+        if (existingRecord != null)
         {
-            var existingRecord = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
-
-            if (existingRecord != null)
+            // Same key + different payload → 409 Conflict
+            if (existingRecord.PayloadHash != payloadHash)
             {
-                // Same key + different payload → 409 Conflict
-                if (existingRecord.PayloadHash != payloadHash)
-                {
-                    throw new ConflictException("Idempotency key used with a different request payload.");
-                }
-
-                // Same key + still processing → 409 Conflict
-                if (existingRecord.Status == "Processing")
-                {
-                    throw new ConflictException("A request with this idempotency key is already in progress.");
-                }
-
-                // Same key + same payload + completed → return cached response
-                if (existingRecord.Status == "Completed" && existingRecord.ReservationId.HasValue)
-                {
-                    var cached = await _reservationRepository.GetByIdAsync(existingRecord.ReservationId.Value);
-                    if (cached != null)
-                    {
-                        return MapToResponseDto(cached);
-                    }
-                }
+                throw new ConflictException("Idempotency key used with a different request payload.");
             }
 
+            // Same key + still processing → 409 Conflict
+            if (existingRecord.Status == "Processing")
+            {
+                throw new ConflictException("A request with this idempotency key is already in progress.");
+            }
+
+            // Same key + same payload + completed → return cached response
+            if (existingRecord.Status == "Completed" && existingRecord.ReservationId.HasValue)
+            {
+                var cached = await _reservationRepository.GetByIdAsync(existingRecord.ReservationId.Value);
+                if (cached != null)
+                {
+                    return MapToResponseDto(cached);
+                }
+            }
+        }
+
+        try
+        {
             // Create a "Processing" idempotency record
             await _idempotencyRepository.CreateAsync(new IdempotencyRecord
             {
@@ -133,54 +146,102 @@ public class ReservationService : IReservationService
                 CreatedAt = DateTime.UtcNow
             });
         }
+        catch (DbUpdateException)
+        {
+            // Concurrent request inserted the same (UserId, IdempotencyKey) first
+            var concurrentRecord = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
+            if (concurrentRecord != null)
+            {
+                if (concurrentRecord.PayloadHash != payloadHash)
+                {
+                    throw new ConflictException("Idempotency key used with a different request payload.");
+                }
+
+                if (concurrentRecord.Status == "Completed" && concurrentRecord.ReservationId.HasValue)
+                {
+                    var cached = await _reservationRepository.GetByIdAsync(concurrentRecord.ReservationId.Value);
+                    if (cached != null)
+                    {
+                        return MapToResponseDto(cached);
+                    }
+                }
+            }
+
+            throw new ConflictException("A request with this idempotency key is already in progress.");
+        }
 
         // 4. Reserve seats in TrainService (overbooking prevention)
         int seatCount = request.Passengers.Count;
-        await _trainClient.ReserveSeatsAsync(request.TrainId, seatCount);
+        try
+        {
+            await _trainClient.ReserveSeatsAsync(request.TrainId, seatCount);
+        }
+        catch
+        {
+            await CleanupIdempotencyRecordAsync(userId, idempotencyKey);
+            throw;
+        }
 
         // 5. Calculate total fare
         var totalFare = train.Fare * seatCount;
 
         // 6. Generate unique PNR
-        var pnr = await GenerateUniquePnrAsync();
-
-        // 7. Create reservation in Pending state
-        var reservation = new Reservation
+        string pnr;
+        Reservation created;
+        try
         {
-            PNR = pnr,
-            UserId = userId,
-            TrainId = request.TrainId,
-            JourneyDate = train.JourneyDate.Date,
-            NoOfPassengers = seatCount,
-            TotalFare = totalFare,
-            BookingStatus = BookingStatusConstants.Pending,
-            BookingDate = DateTime.UtcNow,
-            Passengers = request.Passengers.Select(p => new Passenger
+            pnr = await GenerateUniquePnrAsync();
+
+            // 7. Create reservation in Pending state
+            var reservation = new Reservation
             {
-                PassengerName = p.PassengerName,
-                Age = p.Age,
-                Gender = p.Gender
-            }).ToList()
-        };
+                PNR = pnr,
+                UserId = userId,
+                TrainId = request.TrainId,
+                JourneyDate = train.JourneyDate.Date,
+                NoOfPassengers = seatCount,
+                TotalFare = totalFare,
+                BookingStatus = BookingStatusConstants.Pending,
+                BookingDate = DateTime.UtcNow,
+                Passengers = request.Passengers.Select(p => new Passenger
+                {
+                    PassengerName = p.PassengerName,
+                    Age = p.Age,
+                    Gender = p.Gender
+                }).ToList()
+            };
 
-        var created = await _reservationRepository.CreateAsync(reservation);
+            created = await _reservationRepository.CreateAsync(reservation);
+        }
+        catch
+        {
+            await SafeReleaseSeatsAsync(request.TrainId, seatCount);
+            await CleanupIdempotencyRecordAsync(userId, idempotencyKey);
+            throw;
+        }
 
-        // 8. Process payment
-        var paymentResult = await _paymentClient.ProcessPaymentAsync(created.ReservationId, totalFare);
+        // 8. Process payment with compensation on failure or downstream error
+        PaymentResultDto paymentResult;
+        try
+        {
+            paymentResult = await _paymentClient.ProcessPaymentAsync(created.ReservationId, totalFare);
+        }
+        catch
+        {
+            await SafeReleaseSeatsAsync(request.TrainId, seatCount);
+            created.BookingStatus = BookingStatusConstants.Failed;
+            await _reservationRepository.UpdateAsync(created);
+            await CleanupIdempotencyRecordAsync(userId, idempotencyKey);
+            throw;
+        }
 
         if (!paymentResult.Success)
         {
             // Payment failed: release seats and mark reservation failed
-            await _trainClient.ReleaseSeatsAsync(request.TrainId, seatCount);
+            await SafeReleaseSeatsAsync(request.TrainId, seatCount);
             created.BookingStatus = BookingStatusConstants.Failed;
             await _reservationRepository.UpdateAsync(created);
-
-            // Clean up idempotency record if one was created
-            if (!string.IsNullOrEmpty(idempotencyKey))
-            {
-                var rec = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
-                if (rec != null) await _idempotencyRepository.DeleteAsync(rec.Id);
-            }
+            await CleanupIdempotencyRecordAsync(userId, idempotencyKey);
 
             throw new ConflictException("Payment processing failed. Reservation has been cancelled.");
         }
@@ -190,15 +251,12 @@ public class ReservationService : IReservationService
         await _reservationRepository.UpdateAsync(created);
 
         // 10. Update idempotency record to Completed
-        if (!string.IsNullOrEmpty(idempotencyKey))
+        var rec = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
+        if (rec != null)
         {
-            var rec = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
-            if (rec != null)
-            {
-                rec.Status = "Completed";
-                rec.ReservationId = created.ReservationId;
-                await _idempotencyRepository.UpdateAsync(rec);
-            }
+            rec.Status = "Completed";
+            rec.ReservationId = created.ReservationId;
+            await _idempotencyRepository.UpdateAsync(rec);
         }
 
         return MapToResponseDto(created);
@@ -328,6 +386,34 @@ public class ReservationService : IReservationService
         while (exists);
 
         return pnr;
+    }
+
+    private async Task SafeReleaseSeatsAsync(int trainId, int seatCount)
+    {
+        try
+        {
+            await _trainClient.ReleaseSeatsAsync(trainId, seatCount);
+        }
+        catch
+        {
+            // Best-effort seat release compensation; do not mask primary error
+        }
+    }
+
+    private async Task CleanupIdempotencyRecordAsync(int userId, string idempotencyKey)
+    {
+        try
+        {
+            var rec = await _idempotencyRepository.GetAsync(userId, idempotencyKey);
+            if (rec != null && rec.Status == "Processing")
+            {
+                await _idempotencyRepository.DeleteAsync(rec.Id);
+            }
+        }
+        catch
+        {
+            // Best-effort cleanup
+        }
     }
 
     private static string ComputeHash(string input)

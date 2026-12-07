@@ -80,12 +80,12 @@
         </member>
         <member name="M:TrainService.Controllers.TrainController.ReserveSeats(TrainService.DTOs.ReserveSeatsRequestDto)">
             <summary>
-            Reserve seats for a booking (Supports both internal and direct route)
+            Reserve seats for a booking (Service-to-service authenticated via X-Service-Key)
             </summary>
         </member>
         <member name="M:TrainService.Controllers.TrainController.ReleaseSeats(TrainService.DTOs.ReleaseSeatsRequestDto)">
             <summary>
-            Release reserved seats upon cancellation or booking failure
+            Release reserved seats upon cancellation or booking failure (Service-to-service authenticated via X-Service-Key)
             </summary>
         </member>
         <member name="T:TrainService.Data.Migrations.InitialCreate">
@@ -213,6 +213,11 @@
             <summary>
             Train active status: 'Active' or 'Inactive'.
             Example: Active
+            </summary>
+        </member>
+        <member name="T:TrainService.Middleware.ServiceKeyAuthAttribute">
+            <summary>
+            Validates the shared X-Service-Key header for service-to-service endpoints.
             </summary>
         </member>
         <member name="T:Program">

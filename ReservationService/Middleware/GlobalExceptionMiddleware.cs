@@ -42,6 +42,7 @@ public class GlobalExceptionMiddleware
             ConflictException conflict        => (HttpStatusCode.Conflict, conflict.Message),
             // Handles EF Core concurrency exceptions gracefully
             Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (HttpStatusCode.Conflict, "A concurrency conflict occurred. The reservation was modified by another operation. Please retry."),
+            HttpRequestException              => (HttpStatusCode.ServiceUnavailable, "A downstream service is currently unavailable. Please try again later."),
             _                                 => (HttpStatusCode.InternalServerError, "An unexpected error occurred. Please try again later.")
         };
 
