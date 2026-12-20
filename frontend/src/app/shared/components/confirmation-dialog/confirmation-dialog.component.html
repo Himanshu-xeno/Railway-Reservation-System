@@ -1,0 +1,22 @@
+@if (dialogService.state(); as dialog) {
+  <div class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-card card">
+      <h2 id="confirm-dialog-title">{{ dialog.title }}</h2>
+      <p>{{ dialog.message }}</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" (click)="dialogService.cancel()">
+          {{ dialog.cancelText }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="dialog.danger"
+          [class.btn-primary]="!dialog.danger"
+          (click)="dialogService.accept()"
+        >
+          {{ dialog.confirmText }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

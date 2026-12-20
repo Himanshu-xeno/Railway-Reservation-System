@@ -1,0 +1,89 @@
+.details-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.refund-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background-color: var(--color-info-bg);
+  border-color: var(--color-info);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sub-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+h1 {
+  margin: 4px 0;
+  font-size: 1.45rem;
+}
+
+.train-sub {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sub-section {
+  padding-top: var(--space-3);
+}
+
+.sub-section h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-3);
+}

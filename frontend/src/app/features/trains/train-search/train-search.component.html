@@ -1,0 +1,123 @@
+<section class="search-page">
+  <header class="page-header">
+    <h1>Search Trains</h1>
+    <p>Find active trains by origin, destination, and journey date.</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="onSearch()" class="card search-form" novalidate>
+    <div class="form-grid">
+      <app-form-field
+        label="Source Station"
+        fieldId="search-source"
+        [required]="true"
+        [control]="form.controls.source"
+      >
+        <input
+          id="search-source"
+          type="text"
+          class="form-control"
+          formControlName="source"
+          placeholder="e.g. New Delhi"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Destination Station"
+        fieldId="search-destination"
+        [required]="true"
+        [control]="form.controls.destination"
+        [customError]="form.hasError('sameStation') ? 'Source and destination cannot be the same.' : ''"
+      >
+        <input
+          id="search-destination"
+          type="text"
+          class="form-control"
+          formControlName="destination"
+          placeholder="e.g. Mumbai Central"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Journey Date"
+        fieldId="search-date"
+        [required]="true"
+        [control]="form.controls.journeyDate"
+      >
+        <input
+          id="search-date"
+          type="date"
+          class="form-control"
+          [min]="today"
+          formControlName="journeyDate"
+        />
+      </app-form-field>
+    </div>
+
+    <div class="search-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">Search Trains</button>
+      <button type="button" class="btn btn-secondary" (click)="loadAllTrains()" [disabled]="loading()">
+        Show All Trains
+      </button>
+
+      <label class="filter-toggle">
+        <input type="checkbox" [checked]="onlyAvailable()" (change)="toggleAvailableOnly($event)" />
+        <span>Available seats only</span>
+      </label>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="5" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="retryLast()" />
+  } @else if (filteredTrains().length === 0) {
+    <app-empty-state
+      title="No matching trains found"
+      [message]="hasSearched() ? 'No active trains matched your route and date.' : 'No trains are currently available.'"
+    />
+  } @else {
+    <div class="results-meta">
+      Showing {{ filteredTrains().length }} train(s)
+    </div>
+
+    <div class="train-list">
+      @for (train of filteredTrains(); track train.trainId) {
+        <article class="card train-card">
+          <div class="train-main">
+            <div class="train-title-row">
+              <h2>{{ train.trainName }}</h2>
+              <app-status-badge [status]="train.status" />
+            </div>
+            <p class="route-line">
+              <strong>{{ train.source }}</strong> &rarr; <strong>{{ train.destination }}</strong>
+            </p>
+            <div class="schedule-row">
+              <span>Date: {{ train.journeyDate | date: 'mediumDate' }}</span>
+              <span>Departure: {{ train.departureTime }}</span>
+              <span>Arrival: {{ train.arrivalTime }}</span>
+            </div>
+          </div>
+
+          <div class="train-side">
+            <div class="fare-box">
+              <span class="fare-amount">{{ train.fare | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+              <span class="seat-count">
+                {{ train.availableSeats }} / {{ train.totalSeats }} seats available
+              </span>
+            </div>
+            <div class="card-actions">
+              <a [routerLink]="['/customer/trains', train.trainId]" class="btn btn-secondary">
+                Details
+              </a>
+              @if (train.status === 'Active' && train.availableSeats > 0) {
+                <a [routerLink]="['/customer/book', train.trainId]" class="btn btn-primary">
+                  Book Now
+                </a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

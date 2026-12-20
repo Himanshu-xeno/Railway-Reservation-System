@@ -1,0 +1,23 @@
+.portal-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-body {
+  flex: 1;
+  display: flex;
+}
+
+.portal-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4);
+  max-width: 1200px;
+}
+
+@media (max-width: 640px) {
+  .portal-main {
+    padding: var(--space-3);
+  }
+}

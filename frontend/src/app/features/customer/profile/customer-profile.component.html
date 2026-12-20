@@ -1,0 +1,37 @@
+<section class="page-section">
+  <header class="page-header">
+    <h1>My Profile</h1>
+    <p>Account details retrieved from RailOne Auth Service.</p>
+  </header>
+
+  @if (refreshing()) {
+    <div class="card">
+      <app-loading-spinner label="Loading profile..." />
+    </div>
+  } @else {
+    @if (authService.currentUser(); as user) {
+      <div class="card profile-card">
+        <div class="profile-row">
+          <span class="label">User ID</span>
+          <span class="value">#{{ user.userId }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="label">Full Name</span>
+          <span class="value">{{ user.name }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="label">Email</span>
+          <span class="value">{{ user.email }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="label">Phone</span>
+          <span class="value">{{ user.phone || 'Not provided' }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="label">Role</span>
+          <span class="value"><app-status-badge [status]="user.role" /></span>
+        </div>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,64 @@
+.pnr-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 720px;
+}
+
+.page-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.page-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pnr-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pnr-form button {
+  align-self: flex-start;
+}
+
+.alert-error {
+  border-color: var(--color-danger-bg);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.res-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.res-head h2 {
+  margin: 2px 0 0;
+}
+
+.sub-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.res-actions {
+  margin-top: var(--space-3);
+  display: flex;
+  justify-content: flex-end;
+}

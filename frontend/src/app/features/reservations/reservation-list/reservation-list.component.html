@@ -1,0 +1,62 @@
+<section class="reservations-page">
+  <header class="page-header">
+    <div>
+      <h1>My Reservations</h1>
+      <p>View your booking history, tickets, and refund details.</p>
+    </div>
+    <a routerLink="/customer/search" class="btn btn-primary">Book New Ticket</a>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label="Filter reservations by status">
+    @for (status of ['All', 'Confirmed', 'Cancelled', 'Pending', 'Failed']; track status) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.is-active]="statusFilter() === status"
+        (click)="setFilter($any(status))"
+      >
+        {{ status }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="5" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadHistory()" />
+  } @else if (filteredReservations().length === 0) {
+    <app-empty-state
+      title="No reservations found"
+      message="No bookings matched the selected filter."
+    >
+      <a routerLink="/customer/search" class="btn btn-primary">Search Trains</a>
+    </app-empty-state>
+  } @else {
+    <div class="res-list">
+      @for (res of filteredReservations(); track res.reservationId) {
+        <article class="card res-card">
+          <div class="res-main">
+            <div class="res-title">
+              <h2>PNR: {{ res.pnr }}</h2>
+              <app-status-badge [status]="res.bookingStatus" />
+            </div>
+            <p class="res-meta">
+              Reservation #{{ res.reservationId }} &middot; Train #{{ res.trainId }} &middot;
+              Journey: {{ res.journeyDate | date: 'mediumDate' }}
+            </p>
+            <p class="res-meta">
+              Passengers: {{ res.noOfPassengers }} &middot; Booked on {{ res.bookingDate | date: 'medium' }}
+            </p>
+          </div>
+
+          <div class="res-side">
+            <span class="fare">{{ res.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+            <a [routerLink]="['/customer/reservations', res.reservationId]" class="btn btn-secondary">
+              View Details
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

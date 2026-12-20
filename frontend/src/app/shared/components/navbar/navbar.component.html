@@ -1,0 +1,46 @@
+<header class="navbar">
+  <div class="navbar-left">
+    @if (showMenuToggle()) {
+      <button
+        type="button"
+        class="menu-btn btn-ghost"
+        (click)="menuToggle.emit()"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    }
+    <a [routerLink]="homeLink()" class="brand">
+      <span class="brand-mark" aria-hidden="true">R1</span>
+      <span class="brand-text">
+        <span class="brand-name">RailOne</span>
+        @if (portalLabel()) {
+          <span class="brand-portal">{{ portalLabel() }}</span>
+        }
+      </span>
+    </a>
+  </div>
+
+  <div class="navbar-right">
+    <app-theme-toggle />
+
+    @if (userName()) {
+      <div class="user-pill">
+        <span class="user-name">{{ userName() }}</span>
+        @if (userRole()) {
+          <span class="user-role">{{ userRole() }}</span>
+        }
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="logout.emit()">
+        Sign out
+      </button>
+    } @else if (showAuthActions()) {
+      <a routerLink="/login" class="btn btn-ghost">Sign in</a>
+      <a routerLink="/register" class="btn btn-primary">Register</a>
+    }
+  </div>
+</header>

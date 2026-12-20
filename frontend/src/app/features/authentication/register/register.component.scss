@@ -1,0 +1,54 @@
+.auth-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.register-card {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--space-5);
+}
+
+.register-header {
+  margin-bottom: var(--space-3);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+
+.register-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.alert-error {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-3);
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.auth-footer {
+  margin-top: var(--space-3);
+  text-align: center;
+  font-size: 0.875rem;
+}

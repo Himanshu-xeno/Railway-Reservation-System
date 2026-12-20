@@ -1,0 +1,17 @@
+@if (open()) {
+  <div class="sidebar-backdrop" (click)="close.emit()" aria-hidden="true"></div>
+}
+<aside class="sidebar" [class.is-open]="open()" aria-label="Portal navigation">
+  <nav class="nav-list">
+    @for (item of items(); track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="is-active"
+        class="nav-link"
+        (click)="close.emit()"
+      >
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+</aside>

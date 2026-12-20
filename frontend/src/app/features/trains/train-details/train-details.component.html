@@ -1,0 +1,70 @@
+<section class="details-page">
+  <div class="top-nav">
+    <a routerLink="/customer/search" class="btn btn-ghost">&larr; Back to Train Search</a>
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="6" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadDetails()" />
+  } @else {
+    @if (train(); as t) {
+    <article class="card details-card">
+      <header class="details-header">
+        <div>
+          <span class="train-id">Train #{{ t.trainId }}</span>
+          <h1>{{ t.trainName }}</h1>
+          <p class="route">{{ t.source }} &rarr; {{ t.destination }}</p>
+        </div>
+        <app-status-badge [status]="t.status" />
+      </header>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="label">Journey Date</span>
+          <span class="value">{{ t.journeyDate | date: 'fullDate' }}</span>
+        </div>
+        <div class="info-box">
+          <span class="label">Departure Time</span>
+          <span class="value">{{ t.departureTime }}</span>
+        </div>
+        <div class="info-box">
+          <span class="label">Arrival Time</span>
+          <span class="value">{{ t.arrivalTime }}</span>
+        </div>
+        <div class="info-box">
+          <span class="label">Base Fare / Passenger</span>
+          <span class="value">{{ (availability()?.fare ?? t.fare) | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+        </div>
+        <div class="info-box">
+          <span class="label">Available Seats</span>
+          <span class="value">
+            {{ availability()?.availableSeats ?? t.availableSeats }} / {{ availability()?.totalSeats ?? t.totalSeats }}
+          </span>
+        </div>
+      </div>
+
+      <footer class="details-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="refreshAvailability()"
+          [disabled]="refreshing()"
+        >
+          {{ refreshing() ? 'Refreshing...' : 'Refresh Availability' }}
+        </button>
+
+        @if (t.status === 'Active' && (availability()?.availableSeats ?? t.availableSeats) > 0) {
+          <a [routerLink]="['/customer/book', t.trainId]" class="btn btn-primary">
+            Book Tickets
+          </a>
+        } @else {
+          <button type="button" class="btn btn-primary" disabled>
+            Booking Unavailable
+          </button>
+        }
+      </footer>
+    </article>
+    }
+  }
+</section>

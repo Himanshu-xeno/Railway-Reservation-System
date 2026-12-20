@@ -1,0 +1,95 @@
+<section class="auth-page">
+  <div class="register-card card">
+    <div class="register-header">
+      <h1>Create your RailOne account</h1>
+      <p>Register as a passenger to search trains and manage reservations.</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="register-form" novalidate>
+      <app-form-field
+        label="Full Name"
+        fieldId="reg-name"
+        [required]="true"
+        hint="Letters and spaces only (2–100 characters)"
+        [control]="form.controls.name"
+      >
+        <input
+          id="reg-name"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched"
+          formControlName="name"
+          placeholder="Priya Sharma"
+          autocomplete="name"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Email Address"
+        fieldId="reg-email"
+        [required]="true"
+        [control]="form.controls.email"
+      >
+        <input
+          id="reg-email"
+          type="email"
+          class="form-control"
+          [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched"
+          formControlName="email"
+          placeholder="priya@example.com"
+          autocomplete="email"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Phone Number"
+        fieldId="reg-phone"
+        [required]="true"
+        hint="10-digit mobile number starting with 6, 7, 8, or 9"
+        [control]="form.controls.phone"
+      >
+        <input
+          id="reg-phone"
+          type="tel"
+          class="form-control"
+          [class.is-invalid]="form.controls.phone.invalid && form.controls.phone.touched"
+          formControlName="phone"
+          placeholder="9876543210"
+          autocomplete="tel"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Password"
+        fieldId="reg-password"
+        [required]="true"
+        hint="Min 8 chars with uppercase, lowercase, number, and special character"
+        [control]="form.controls.password"
+      >
+        <app-password-field
+          inputId="reg-password"
+          formControlName="password"
+          placeholder="Create a strong password"
+          autocomplete="new-password"
+          [invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+      </app-form-field>
+
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="loading()">
+        @if (loading()) {
+          <app-loading-spinner size="sm" label="Creating account..." />
+        } @else {
+          <span>Create Account</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,132 @@
+<section class="details-page">
+  <div class="top-nav">
+    <a routerLink="/customer/reservations" class="btn btn-ghost">&larr; Back to My Reservations</a>
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="6" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadDetails()" />
+  } @else {
+    @if (reservation(); as res) {
+    @if (cancellationResult(); as cancelRes) {
+      <div class="card refund-banner" role="status">
+        <strong>{{ cancelRes.message }}</strong>
+        <span>
+          PNR {{ cancelRes.pnr }} &middot; Status: {{ cancelRes.status }} &middot;
+          Refund Amount: {{ cancelRes.refundAmount | currency: 'INR' : 'symbol' : '1.2-2' }}
+        </span>
+      </div>
+    }
+
+    <article class="card">
+      <header class="card-header">
+        <div>
+          <span class="sub-label">Reservation #{{ res.reservationId }}</span>
+          <h1>PNR: {{ res.pnr }}</h1>
+          @if (train(); as t) {
+            <p class="train-sub">{{ t.trainName }} ({{ t.source }} &rarr; {{ t.destination }})</p>
+          } @else {
+            <p class="train-sub">Train #{{ res.trainId }}</p>
+          }
+        </div>
+        <app-status-badge [status]="res.bookingStatus" />
+      </header>
+
+      <div class="meta-grid">
+        <div>
+          <span class="sub-label">Journey Date</span>
+          <strong>{{ res.journeyDate | date: 'fullDate' }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Booked On</span>
+          <strong>{{ res.bookingDate | date: 'medium' }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Passengers</span>
+          <strong>{{ res.noOfPassengers }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Total Fare</span>
+          <strong>{{ res.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <section class="sub-section">
+        <h2>Passengers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of res.passengers; track $index) {
+                <tr>
+                  <td>{{ $index + 1 }}</td>
+                  <td>{{ p.passengerName }}</td>
+                  <td>{{ p.age }}</td>
+                  <td>{{ p.gender }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sub-section">
+        <h2>Demonstration Payment &amp; Refund History</h2>
+        @if (payments().length === 0) {
+          <p class="muted">No payment transactions recorded for this reservation.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (pay of payments(); track pay.paymentId) {
+                  <tr>
+                    <td><code>{{ pay.transactionId }}</code></td>
+                    <td>{{ pay.paymentType }}</td>
+                    <td>{{ pay.amount | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+                    <td><app-status-badge [status]="pay.paymentStatus" /></td>
+                    <td>{{ pay.paymentDate | date: 'medium' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      @if (canCancel()) {
+        <footer class="card-footer">
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="cancelBooking()"
+            [disabled]="cancelling()"
+          >
+            @if (cancelling()) {
+              <app-loading-spinner size="sm" label="Cancelling..." />
+            } @else {
+              <span>Cancel Reservation (90% Refund)</span>
+            }
+          </button>
+        </footer>
+      }
+    </article>
+    }
+  }
+</section>

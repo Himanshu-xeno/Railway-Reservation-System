@@ -1,0 +1,104 @@
+<section class="dashboard">
+  <header class="page-header">
+    <div>
+      <h1>Welcome, {{ authService.currentUser()?.name || 'Passenger' }}</h1>
+      <p>Search trains, book tickets, and track your reservations.</p>
+    </div>
+    <a routerLink="/customer/search" class="btn btn-primary">Search Trains</a>
+  </header>
+
+  <div class="quick-grid">
+    <a routerLink="/customer/search" class="card quick-card">
+      <h2>Search Trains</h2>
+      <p>Find active trains by route and journey date.</p>
+    </a>
+    <a routerLink="/customer/reservations" class="card quick-card">
+      <h2>My Reservations</h2>
+      <p>View booking history and manage cancellations.</p>
+    </a>
+    <a routerLink="/customer/pnr" class="card quick-card">
+      <h2>PNR Lookup</h2>
+      <p>Check ticket status using your PNR number.</p>
+    </a>
+    <a routerLink="/customer/profile" class="card quick-card">
+      <h2>Profile</h2>
+      <p>View your registered RailOne account details.</p>
+    </a>
+  </div>
+
+  <div class="panels-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Reservations</h2>
+        <a routerLink="/customer/reservations">View all</a>
+      </div>
+
+      @if (loadingReservations()) {
+        <div class="card"><app-skeleton-loader [lines]="4" /></div>
+      } @else if (reservationError()) {
+        <app-error-state [message]="reservationError()" (retry)="loadReservations()" />
+      } @else if (recentReservations().length === 0) {
+        <app-empty-state
+          title="No reservations yet"
+          message="Your booked tickets will appear here once you complete a booking."
+        >
+          <a routerLink="/customer/search" class="btn btn-primary">Find a Train</a>
+        </app-empty-state>
+      } @else {
+        <div class="list-stack">
+          @for (item of recentReservations(); track item.reservationId) {
+            <a [routerLink]="['/customer/reservations', item.reservationId]" class="card list-item">
+              <div>
+                <strong>PNR: {{ item.pnr }}</strong>
+                <span class="meta">
+                  Train #{{ item.trainId }} &middot; {{ item.journeyDate | date: 'mediumDate' }} &middot;
+                  {{ item.noOfPassengers }} passenger(s)
+                </span>
+              </div>
+              <div class="right-meta">
+                <app-status-badge [status]="item.bookingStatus" />
+                <span class="fare">{{ item.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Active Trains</h2>
+        <a routerLink="/customer/search">Search all</a>
+      </div>
+
+      @if (loadingTrains()) {
+        <div class="card"><app-skeleton-loader [lines]="4" /></div>
+      } @else if (trainError()) {
+        <app-error-state [message]="trainError()" (retry)="loadTrains()" />
+      } @else if (activeTrains().length === 0) {
+        <app-empty-state
+          title="No active trains available"
+          message="Check back later or try searching for another date."
+        />
+      } @else {
+        <div class="list-stack">
+          @for (train of activeTrains(); track train.trainId) {
+            <a [routerLink]="['/customer/trains', train.trainId]" class="card list-item">
+              <div>
+                <strong>{{ train.trainName }}</strong>
+                <span class="meta">
+                  {{ train.source }} &rarr; {{ train.destination }} &middot;
+                  {{ train.journeyDate | date: 'mediumDate' }}
+                </span>
+              </div>
+              <div class="right-meta">
+                <span class="seats">{{ train.availableSeats }}/{{ train.totalSeats }} seats</span>
+                <span class="fare">{{ train.fare | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>

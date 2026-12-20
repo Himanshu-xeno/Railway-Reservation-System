@@ -1,0 +1,22 @@
+<div class="portal-shell">
+  <app-navbar
+    homeLink="/admin/dashboard"
+    portalLabel="Admin"
+    [userName]="authService.currentUser()?.name ?? ''"
+    [userRole]="authService.currentUser()?.role ?? ''"
+    [showMenuToggle]="true"
+    [showAuthActions]="false"
+    (menuToggle)="toggleSidebar()"
+    (logout)="logout()"
+  />
+  <div class="portal-body">
+    <app-sidebar
+      [items]="navItems"
+      [open]="sidebarOpen()"
+      (close)="closeSidebar()"
+    />
+    <main class="portal-main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

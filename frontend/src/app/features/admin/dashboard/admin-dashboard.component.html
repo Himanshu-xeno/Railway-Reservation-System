@@ -1,0 +1,42 @@
+<section class="admin-dash">
+  <header class="page-header">
+    <h1>Operations Dashboard</h1>
+    <p>Signed in as {{ authService.currentUser()?.name || 'Administrator' }}.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="4" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadOverview()" />
+  } @else {
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Active Trains</span>
+        <strong class="stat-val">{{ activeTrainsCount() }}</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Inactive Trains</span>
+        <strong class="stat-val">{{ inactiveTrainsCount() }}</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Total Reservations</span>
+        <strong class="stat-val">{{ reservations().length }}</strong>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Confirmed Reservations</span>
+        <strong class="stat-val">{{ confirmedBookingsCount() }}</strong>
+      </div>
+    </div>
+  }
+
+  <div class="quick-grid">
+    <a routerLink="/admin/trains" class="card quick-card">
+      <h2>Manage Trains</h2>
+      <p>Add new trains, update schedules and fares, or deactivate routes.</p>
+    </a>
+    <a routerLink="/admin/reservations" class="card quick-card">
+      <h2>All Reservations</h2>
+      <p>Inspect customer reservations, passenger manifests, and booking statuses.</p>
+    </a>
+  </div>
+</section>

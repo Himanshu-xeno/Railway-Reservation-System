@@ -1,0 +1,59 @@
+<section class="admin-auth-page">
+  <div class="admin-auth-card card">
+    <div class="admin-header">
+      <span class="admin-badge">RailOne Operations</span>
+      <h1>Administrator Sign In</h1>
+      <p>Restricted access for train schedule and reservation operations.</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="admin-form" novalidate>
+      <app-form-field
+        label="Administrator Email"
+        fieldId="admin-email"
+        [required]="true"
+        [control]="form.controls.email"
+      >
+        <input
+          id="admin-email"
+          type="email"
+          class="form-control"
+          [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched"
+          formControlName="email"
+          placeholder="admin@railone.local"
+          autocomplete="email"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Password"
+        fieldId="admin-password"
+        [required]="true"
+        [control]="form.controls.password"
+      >
+        <app-password-field
+          inputId="admin-password"
+          formControlName="password"
+          placeholder="Enter administrator password"
+          autocomplete="current-password"
+          [invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+      </app-form-field>
+
+      <button type="submit" class="btn btn-primary submit-btn" [disabled]="loading()">
+        @if (loading()) {
+          <app-loading-spinner size="sm" label="Verifying..." />
+        } @else {
+          <span>Access Operations Portal</span>
+        }
+      </button>
+    </form>
+
+    <div class="admin-footer">
+      <a routerLink="/login">Back to Customer Sign In</a>
+    </div>
+  </div>
+</section>

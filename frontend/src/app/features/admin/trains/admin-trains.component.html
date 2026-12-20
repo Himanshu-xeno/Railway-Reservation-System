@@ -1,0 +1,135 @@
+<section class="admin-trains">
+  <header class="page-header">
+    <div>
+      <h1>Manage Trains</h1>
+      <p>Create, edit, and deactivate train schedules.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openCreateForm()">
+      + Add Train
+    </button>
+  </header>
+
+  @if (showForm()) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="card train-form" novalidate>
+      <div class="form-head">
+        <h2>{{ editingTrainId() === null ? 'Add New Train' : 'Edit Train #' + editingTrainId() }}</h2>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeForm()">Close</button>
+      </div>
+
+      @if (formError()) {
+        <div class="alert-error" role="alert">{{ formError() }}</div>
+      }
+
+      <div class="form-grid">
+        <app-form-field label="Train Name" fieldId="t-name" [required]="true" [control]="form.controls.trainName">
+          <input id="t-name" type="text" class="form-control" formControlName="trainName" />
+        </app-form-field>
+
+        <app-form-field label="Source" fieldId="t-source" [required]="true" [control]="form.controls.source">
+          <input id="t-source" type="text" class="form-control" formControlName="source" />
+        </app-form-field>
+
+        <app-form-field label="Destination" fieldId="t-dest" [required]="true" [control]="form.controls.destination">
+          <input id="t-dest" type="text" class="form-control" formControlName="destination" />
+        </app-form-field>
+
+        <app-form-field label="Journey Date" fieldId="t-date" [required]="true" [control]="form.controls.journeyDate">
+          <input id="t-date" type="date" class="form-control" formControlName="journeyDate" />
+        </app-form-field>
+
+        <app-form-field label="Departure Time" fieldId="t-dep" [required]="true" [control]="form.controls.departureTime">
+          <input id="t-dep" type="time" class="form-control" formControlName="departureTime" />
+        </app-form-field>
+
+        <app-form-field label="Arrival Time" fieldId="t-arr" [required]="true" [control]="form.controls.arrivalTime">
+          <input id="t-arr" type="time" class="form-control" formControlName="arrivalTime" />
+        </app-form-field>
+
+        <app-form-field label="Total Seats" fieldId="t-seats" [required]="true" [control]="form.controls.totalSeats">
+          <input id="t-seats" type="number" min="1" max="10000" class="form-control" formControlName="totalSeats" />
+        </app-form-field>
+
+        <app-form-field label="Fare (INR)" fieldId="t-fare" [required]="true" [control]="form.controls.fare">
+          <input id="t-fare" type="number" step="0.01" min="0.01" class="form-control" formControlName="fare" />
+        </app-form-field>
+
+        @if (editingTrainId() !== null) {
+          <app-form-field label="Available Seats" fieldId="t-avail" [required]="true" [control]="form.controls.availableSeats">
+            <input id="t-avail" type="number" min="0" max="10000" class="form-control" formControlName="availableSeats" />
+          </app-form-field>
+
+          <app-form-field label="Status" fieldId="t-status" [required]="true" [control]="form.controls.status">
+            <select id="t-status" class="form-control" formControlName="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </app-form-field>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeForm()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <app-loading-spinner size="sm" label="Saving..." />
+          } @else {
+            <span>{{ editingTrainId() === null ? 'Create Train' : 'Save Changes' }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="6" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadTrains()" />
+  } @else if (trains().length === 0) {
+    <app-empty-state title="No trains found" message="Add a train schedule to get started." />
+  } @else {
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Train</th>
+              <th>Route</th>
+              <th>Date &amp; Time</th>
+              <th>Seats</th>
+              <th>Fare</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (train of trains(); track train.trainId) {
+              <tr>
+                <td>#{{ train.trainId }}</td>
+                <td><strong>{{ train.trainName }}</strong></td>
+                <td>{{ train.source }} &rarr; {{ train.destination }}</td>
+                <td>
+                  {{ train.journeyDate | date: 'mediumDate' }}<br />
+                  <span class="sub-meta">{{ train.departureTime }} - {{ train.arrivalTime }}</span>
+                </td>
+                <td>{{ train.availableSeats }} / {{ train.totalSeats }}</td>
+                <td>{{ train.fare | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+                <td><app-status-badge [status]="train.status" /></td>
+                <td class="actions-cell">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="openEditForm(train)">
+                    Edit
+                  </button>
+                  @if (train.status === 'Active') {
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deactivateTrain(train)">
+                      Deactivate
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

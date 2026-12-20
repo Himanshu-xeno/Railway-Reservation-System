@@ -1,0 +1,17 @@
+<section class="status-page">
+  <div class="status-card card">
+    <span class="status-code">403</span>
+    <h1>Access Forbidden</h1>
+    <p>You do not have permission to view this page.</p>
+    <div class="actions">
+      @if (authService.isAuthenticated()) {
+        <a [routerLink]="authService.getDashboardRoute()" class="btn btn-primary">
+          Go to My Dashboard
+        </a>
+      } @else {
+        <a routerLink="/login" class="btn btn-primary">Sign In</a>
+      }
+      <a routerLink="/" class="btn btn-secondary">Back to Home</a>
+    </div>
+  </div>
+</section>

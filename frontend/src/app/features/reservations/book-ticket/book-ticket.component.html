@@ -1,0 +1,233 @@
+<section class="booking-page">
+  <div class="top-nav">
+    <a routerLink="/customer/search" class="btn btn-ghost">&larr; Back to Train Search</a>
+  </div>
+
+  @if (loadingTrain()) {
+    <div class="card"><app-skeleton-loader [lines]="6" /></div>
+  } @else if (loadError()) {
+    <app-error-state [message]="loadError()" (retry)="loadTrain()" />
+  } @else {
+    @if (train(); as t) {
+    <header class="card train-banner">
+      <div>
+        <span class="sub-label">Train #{{ t.trainId }}</span>
+        <h1>{{ t.trainName }}</h1>
+        <p>{{ t.source }} &rarr; {{ t.destination }} &middot; {{ t.journeyDate | date: 'mediumDate' }}</p>
+      </div>
+      <div class="banner-right">
+        <app-status-badge [status]="t.status" />
+        <span class="seats-meta">{{ t.availableSeats }} seats available</span>
+      </div>
+    </header>
+
+    @if (step() === 'edit') {
+      <div class="booking-grid">
+        <form [formGroup]="form" (ngSubmit)="proceedToReview()" class="card passengers-card" novalidate>
+          <div class="section-head">
+            <h2>Passenger Details ({{ passengersArray.length }} / 6)</h2>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="addPassenger()"
+              [disabled]="passengersArray.length >= 6"
+            >
+              + Add Passenger
+            </button>
+          </div>
+
+          <div formArrayName="passengers" class="passenger-list">
+            @for (group of passengersArray.controls; track $index) {
+              <div [formGroupName]="$index" class="passenger-row">
+                <div class="row-header">
+                  <strong>Passenger {{ $index + 1 }}</strong>
+                  @if (passengersArray.length > 1) {
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm remove-btn"
+                      (click)="removePassenger($index)"
+                    >
+                      Remove
+                    </button>
+                  }
+                </div>
+
+                <div class="row-fields">
+                  <app-form-field
+                    label="Full Name"
+                    [fieldId]="'p-name-' + $index"
+                    [required]="true"
+                    [control]="group.get('passengerName')"
+                  >
+                    <input
+                      [id]="'p-name-' + $index"
+                      type="text"
+                      class="form-control"
+                      formControlName="passengerName"
+                      placeholder="Letters and spaces only"
+                    />
+                  </app-form-field>
+
+                  <app-form-field
+                    label="Age"
+                    [fieldId]="'p-age-' + $index"
+                    [required]="true"
+                    [control]="group.get('age')"
+                  >
+                    <input
+                      [id]="'p-age-' + $index"
+                      type="number"
+                      min="1"
+                      max="120"
+                      class="form-control"
+                      formControlName="age"
+                      placeholder="1-120"
+                    />
+                  </app-form-field>
+
+                  <app-form-field
+                    label="Gender"
+                    [fieldId]="'p-gender-' + $index"
+                    [required]="true"
+                    [control]="group.get('gender')"
+                  >
+                    <select [id]="'p-gender-' + $index" class="form-control" formControlName="gender">
+                      @for (g of genders; track g) {
+                        <option [value]="g">{{ g }}</option>
+                      }
+                    </select>
+                  </app-form-field>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="t.status !== 'Active' || t.availableSeats < passengersArray.length"
+            >
+              Review Booking
+            </button>
+          </div>
+        </form>
+
+        <aside class="card summary-card">
+          <h2>Fare Estimate</h2>
+          @if (estimating()) {
+            <app-loading-spinner size="sm" label="Calculating fare..." />
+          } @else {
+            @if (fareEstimate(); as est) {
+              <div class="summary-rows">
+                <div class="sum-row">
+                  <span>Passengers</span>
+                  <strong>{{ est.passengerCount }}</strong>
+                </div>
+                <div class="sum-row">
+                  <span>Fare per Passenger</span>
+                  <strong>{{ est.farePerPassenger | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+                </div>
+                <div class="sum-row total-row">
+                  <span>Estimated Total</span>
+                  <strong>{{ est.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+                </div>
+              </div>
+            }
+          }
+          <p class="demo-note">
+            Payment is processed automatically as a demonstration payment upon booking confirmation.
+          </p>
+        </aside>
+      </div>
+    }
+
+    @if (step() === 'review') {
+      <div class="card review-card">
+        <h2>Review Booking</h2>
+
+        @if (submitError()) {
+          <div class="alert-error" role="alert">{{ submitError() }}</div>
+        }
+
+        <div class="review-section">
+          <h3>Passengers</h3>
+          <ul class="review-list">
+            @for (group of passengersArray.controls; track $index) {
+              <li>
+                <strong>{{ group.get('passengerName')?.value }}</strong>
+                &mdash; Age {{ group.get('age')?.value }}, {{ group.get('gender')?.value }}
+              </li>
+            }
+          </ul>
+        </div>
+
+        @if (fareEstimate(); as est) {
+          <div class="review-total">
+            <span>Total Fare ({{ est.passengerCount }} passenger(s))</span>
+            <strong>{{ est.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+          </div>
+        }
+
+        <p class="demo-note">
+          Demonstration payment: no card details are collected. Retrying uses the same Idempotency-Key.
+        </p>
+
+        <div class="review-actions">
+          <button type="button" class="btn btn-secondary" (click)="backToEdit()" [disabled]="submitting()">
+            Edit Passengers
+          </button>
+          <button type="button" class="btn btn-primary" (click)="confirmBooking()" [disabled]="submitting()">
+            @if (submitting()) {
+              <app-loading-spinner size="sm" label="Confirming booking..." />
+            } @else {
+              <span>Confirm Booking</span>
+            }
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'confirmed') {
+      @if (confirmedBooking(); as booking) {
+        <div class="card confirm-card">
+          <div class="confirm-header">
+            <h2>Booking Confirmed</h2>
+            <app-status-badge [status]="booking.bookingStatus" />
+          </div>
+
+          <div class="confirm-grid">
+            <div>
+              <span class="sub-label">Reservation ID</span>
+              <strong>#{{ booking.reservationId }}</strong>
+            </div>
+            <div>
+              <span class="sub-label">PNR Number</span>
+              <strong>{{ booking.pnr }}</strong>
+            </div>
+            <div>
+              <span class="sub-label">Total Fare</span>
+              <strong>{{ booking.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+            </div>
+            <div>
+              <span class="sub-label">Payment Status (Demonstration)</span>
+              @if (payments().length > 0) {
+                <app-status-badge [status]="payments()[0].paymentStatus" />
+              } @else {
+                <span>Checking...</span>
+              }
+            </div>
+          </div>
+
+          <div class="confirm-actions">
+            <a [routerLink]="['/customer/reservations', booking.reservationId]" class="btn btn-primary">
+              View Reservation Details
+            </a>
+            <a routerLink="/customer/reservations" class="btn btn-secondary">My Reservations</a>
+          </div>
+        </div>
+      }
+    }
+    }
+  }
+</section>

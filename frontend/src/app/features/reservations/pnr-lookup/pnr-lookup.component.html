@@ -1,0 +1,72 @@
+<section class="pnr-page">
+  <header class="page-header">
+    <h1>PNR Lookup</h1>
+    <p>Check the status of your booking using its unique PNR number.</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="onLookup()" class="card pnr-form" novalidate>
+    <app-form-field
+      label="PNR Number"
+      fieldId="pnr-input"
+      [required]="true"
+      [control]="form.controls.pnr"
+    >
+      <input
+        id="pnr-input"
+        type="text"
+        class="form-control"
+        formControlName="pnr"
+        placeholder="e.g. PNR2026120001"
+      />
+    </app-form-field>
+
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      @if (loading()) {
+        <app-loading-spinner size="sm" label="Searching..." />
+      } @else {
+        <span>Check Status</span>
+      }
+    </button>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="card alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (result(); as res) {
+    <article class="card result-card">
+      <div class="res-head">
+        <div>
+          <span class="sub-label">Reservation #{{ res.reservationId }}</span>
+          <h2>{{ res.pnr }}</h2>
+        </div>
+        <app-status-badge [status]="res.bookingStatus" />
+      </div>
+
+      <div class="res-grid">
+        <div>
+          <span class="sub-label">Train ID</span>
+          <strong>#{{ res.trainId }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Journey Date</span>
+          <strong>{{ res.journeyDate | date: 'mediumDate' }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Passengers</span>
+          <strong>{{ res.noOfPassengers }}</strong>
+        </div>
+        <div>
+          <span class="sub-label">Total Fare</span>
+          <strong>{{ res.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <a [routerLink]="['/customer/reservations', res.reservationId]" class="btn btn-primary">
+          Open Full Details
+        </a>
+      </div>
+    </article>
+  }
+</section>

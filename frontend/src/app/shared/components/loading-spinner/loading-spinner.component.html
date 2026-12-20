@@ -1,0 +1,6 @@
+<div class="spinner-wrap" role="status" aria-live="polite">
+  <span class="spinner" [class]="'spinner-' + size()"></span>
+  @if (label()) {
+    <span class="spinner-label">{{ label() }}</span>
+  }
+</div>

@@ -1,0 +1,84 @@
+<section class="admin-res">
+  <header class="page-header">
+    <div>
+      <h1>All Reservations</h1>
+      <p>Monitor bookings across all RailOne passengers.</p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="loadReservations()">Refresh</button>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label="Filter reservations by status">
+    @for (status of ['All', 'Confirmed', 'Cancelled', 'Pending', 'Failed']; track status) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.is-active]="statusFilter() === status"
+        (click)="setFilter($any(status))"
+      >
+        {{ status }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton-loader [lines]="6" /></div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadReservations()" />
+  } @else if (filteredReservations().length === 0) {
+    <app-empty-state title="No reservations found" message="No bookings match the selected status." />
+  } @else {
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>PNR</th>
+              <th>User</th>
+              <th>Train</th>
+              <th>Journey Date</th>
+              <th>Passengers</th>
+              <th>Total Fare</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (res of filteredReservations(); track res.reservationId) {
+              <tr>
+                <td>#{{ res.reservationId }}</td>
+                <td><code>{{ res.pnr }}</code></td>
+                <td>User #{{ res.userId }}</td>
+                <td>Train #{{ res.trainId }}</td>
+                <td>{{ res.journeyDate | date: 'mediumDate' }}</td>
+                <td>{{ res.noOfPassengers }}</td>
+                <td>{{ res.totalFare | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
+                <td><app-status-badge [status]="res.bookingStatus" /></td>
+                <td>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="selectBooking(res)">
+                    {{ selectedBooking()?.reservationId === res.reservationId ? 'Hide' : 'Inspect' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (selectedBooking(); as sel) {
+      <article class="card detail-drawer">
+        <div class="drawer-head">
+          <h2>Reservation #{{ sel.reservationId }} &mdash; {{ sel.pnr }}</h2>
+          <app-status-badge [status]="sel.bookingStatus" />
+        </div>
+        <p class="sub-meta">Booked on {{ sel.bookingDate | date: 'medium' }}</p>
+        <ul class="passenger-ul">
+          @for (p of sel.passengers; track $index) {
+            <li>{{ p.passengerName }} &mdash; Age {{ p.age }}, {{ p.gender }}</li>
+          }
+        </ul>
+      </article>
+    }
+  }
+</section>
