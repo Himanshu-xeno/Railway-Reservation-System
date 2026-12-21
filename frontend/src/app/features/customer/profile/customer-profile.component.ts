@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
@@ -6,7 +7,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 @Component({
   selector: 'app-customer-profile',
   standalone: true,
-  imports: [LoadingSpinnerComponent, StatusBadgeComponent],
+  imports: [RouterLink, LoadingSpinnerComponent, StatusBadgeComponent],
   templateUrl: './customer-profile.component.html',
   styleUrl: './customer-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

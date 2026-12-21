@@ -80,12 +80,58 @@
     </form>
   }
 
+  <div class="card filter-card" style="margin-bottom: var(--space-4);">
+    <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3);">
+      <div>
+        <label for="admin-filter-id" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Train ID</label>
+        <input
+          id="admin-filter-id"
+          type="text"
+          class="form-control"
+          placeholder="e.g. 101"
+          [value]="filterTrainId()"
+          (input)="filterTrainId.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <label for="admin-filter-source" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Source Station</label>
+        <input
+          id="admin-filter-source"
+          type="text"
+          class="form-control"
+          placeholder="Filter by source"
+          [value]="filterSource()"
+          (input)="filterSource.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <label for="admin-filter-dest" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">Destination Station</label>
+        <input
+          id="admin-filter-dest"
+          type="text"
+          class="form-control"
+          placeholder="Filter by destination"
+          [value]="filterDestination()"
+          (input)="filterDestination.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+    <div style="margin-top: var(--space-3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
+      <button type="button" class="btn btn-secondary" (click)="showAllTrains()" [disabled]="loading()">
+        Show All Trains
+      </button>
+      <span style="font-size: 0.85rem; color: var(--color-text-muted);">
+        Showing {{ filteredTrains().length }} of {{ trains().length }} train(s)
+      </span>
+    </div>
+  </div>
+
   @if (loading()) {
     <div class="card"><app-skeleton-loader [lines]="6" /></div>
   } @else if (errorMessage()) {
     <app-error-state [message]="errorMessage()" (retry)="loadTrains()" />
-  } @else if (trains().length === 0) {
-    <app-empty-state title="No trains found" message="Add a train schedule to get started." />
+  } @else if (filteredTrains().length === 0) {
+    <app-empty-state title="No trains found" message="Try adjusting your search filters or click Show All Trains." />
   } @else {
     <div class="card table-card">
       <div class="table-wrap">
@@ -103,7 +149,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (train of trains(); track train.trainId) {
+            @for (train of filteredTrains(); track train.trainId) {
               <tr>
                 <td>#{{ train.trainId }}</td>
                 <td><strong>{{ train.trainName }}</strong></td>
@@ -114,7 +160,7 @@
                 </td>
                 <td>{{ train.availableSeats }} / {{ train.totalSeats }}</td>
                 <td>{{ train.fare | currency: 'INR' : 'symbol' : '1.2-2' }}</td>
-                <td><app-status-badge [status]="train.status" /></td>
+                <td><app-status-badge [status]="getEffectiveStatus(train)" /></td>
                 <td class="actions-cell">
                   <button type="button" class="btn btn-secondary btn-sm" (click)="openEditForm(train)">
                     Edit

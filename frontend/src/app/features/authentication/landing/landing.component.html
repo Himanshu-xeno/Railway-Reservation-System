@@ -1,37 +1,145 @@
-<section class="hero">
-  <div class="hero-content">
-    <span class="hero-badge">RailOne Reservation Portal</span>
-    <h1>Your Journey, Simplified.</h1>
-    <p class="hero-subtitle">
-      Search active trains, check real-time seat availability, estimate fares, and manage your
-      railway bookings from one streamlined platform.
-    </p>
+<section class="landing-page">
+  <div class="hero-banner">
+    <img
+      src="/images/indian-train-hero.jpg"
+      alt="Crimson and cream express passenger train travelling through scenic Indian countryside at golden hour"
+      class="hero-image"
+    />
+    <div class="hero-overlay"></div>
 
-    <div class="hero-actions">
-      @if (authService.isAuthenticated()) {
-        <a [routerLink]="authService.getDashboardRoute()" class="btn btn-primary">
-          Go to Dashboard
-        </a>
-      } @else {
-        <a routerLink="/login" class="btn btn-primary">Customer Sign In</a>
-        <a routerLink="/register" class="btn btn-secondary">Create Account</a>
-        <a routerLink="/admin/login" class="btn btn-ghost">Admin Portal</a>
-      }
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-badge">RailOne • Heritage Express Network</span>
+        <h1>Your Journey Across India, Simplified.</h1>
+        <p class="hero-subtitle">
+          Search active trains, check real-time seat availability, and book your railway
+          tickets with transparent fares and instant PNR status tracking.
+        </p>
+
+        <div class="hero-actions">
+          @if (authService.isAuthenticated()) {
+            <a [routerLink]="authService.getDashboardRoute()" class="btn btn-primary btn-lg">
+              Go to Dashboard
+            </a>
+          } @else {
+            <a routerLink="/login" class="btn btn-primary btn-lg">Customer Sign In</a>
+            <a routerLink="/register" class="btn btn-light btn-lg">Create Account</a>
+            <a routerLink="/admin/login" class="btn btn-outline-light btn-lg">Admin Portal</a>
+          }
+        </div>
+      </div>
+
+      <div class="hero-search-card card">
+        <div class="search-card-header">
+          <h2>Search Trains</h2>
+          <span>No login required to browse</span>
+        </div>
+
+        <form [formGroup]="quickSearchForm" (ngSubmit)="onQuickSearch()" class="quick-search-form" novalidate>
+          <div class="search-field">
+            <label for="landing-source">From Station</label>
+            <input
+              id="landing-source"
+              type="text"
+              class="form-control"
+              formControlName="source"
+              list="landing-stations"
+              autocomplete="off"
+              placeholder="e.g. New Delhi"
+            />
+          </div>
+
+          <div class="search-field">
+            <label for="landing-destination">To Station</label>
+            <input
+              id="landing-destination"
+              type="text"
+              class="form-control"
+              formControlName="destination"
+              list="landing-stations"
+              autocomplete="off"
+              placeholder="e.g. Mumbai Central"
+            />
+          </div>
+
+          <datalist id="landing-stations">
+            @for (station of stations(); track station) {
+              <option [value]="station"></option>
+            }
+          </datalist>
+
+          <div class="search-field">
+            <label for="landing-date">Journey Date</label>
+            <input
+              id="landing-date"
+              type="date"
+              class="form-control"
+              formControlName="journeyDate"
+              [min]="today"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            Find Trains
+          </button>
+        </form>
+
+        <div class="search-card-footer">
+          <a routerLink="/search" class="browse-link">Explore all active trains &rarr;</a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="feature-grid">
-    <article class="card feature-card">
-      <h3>Live Train Search</h3>
-      <p>Find active trains between stations with real-time seat availability and transparent fares.</p>
-    </article>
-    <article class="card feature-card">
-      <h3>Safe Idempotent Booking</h3>
-      <p>Book up to 6 passengers per reservation with built-in duplicate submission protection.</p>
-    </article>
-    <article class="card feature-card">
-      <h3>Instant PNR &amp; Refunds</h3>
-      <p>Look up bookings by PNR and cancel eligible reservations with automated 90% refunds.</p>
-    </article>
+  <div class="features-section">
+    <div class="section-heading">
+      <h2>Built for Seamless Rail Travel</h2>
+      <p>Everything you need from route discovery to digital ticket download.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="16" rx="3"/>
+            <path d="M4 11h16"/>
+            <path d="M12 3v8"/>
+            <circle cx="8" cy="15" r="1"/>
+            <circle cx="16" cy="15" r="1"/>
+            <path d="m8 19-2 3m10-3 2 3"/>
+          </svg>
+        </div>
+        <h3>Live Train Search</h3>
+        <p>Find active trains between stations with real-time seat availability and transparent fares.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Safe Idempotent Booking</h3>
+        <p>Book up to 6 passengers per reservation with built-in duplicate submission protection.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V4h16v3"/>
+            <path d="M4 17v3h16v-3"/>
+            <rect x="2" y="7" width="20" height="10" rx="2"/>
+            <path d="M8 12h8"/>
+          </svg>
+        </div>
+        <h3>Instant PNR Status &amp; E-Ticket</h3>
+        <p>Track bookings by PNR, download your printable railway ticket, and cancel eligible trips with 90% refunds.</p>
+      </article>
+    </div>
   </div>
 </section>

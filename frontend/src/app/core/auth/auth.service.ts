@@ -91,7 +91,7 @@ export class AuthService {
     );
   }
 
-  logout(redirectTo = '/login'): void {
+  logout(redirectTo = '/'): void {
     this.clearSession();
     this.toast.info('You have been signed out.');
     void this.router.navigate([redirectTo]);

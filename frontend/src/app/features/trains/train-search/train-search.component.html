@@ -17,6 +17,8 @@
           type="text"
           class="form-control"
           formControlName="source"
+          list="search-stations"
+          autocomplete="off"
           placeholder="e.g. New Delhi"
         />
       </app-form-field>
@@ -33,9 +35,17 @@
           type="text"
           class="form-control"
           formControlName="destination"
+          list="search-stations"
+          autocomplete="off"
           placeholder="e.g. Mumbai Central"
         />
       </app-form-field>
+
+      <datalist id="search-stations">
+        @for (station of stations(); track station) {
+          <option [value]="station"></option>
+        }
+      </datalist>
 
       <app-form-field
         label="Journey Date"
@@ -70,6 +80,11 @@
     <div class="card"><app-skeleton-loader [lines]="5" /></div>
   } @else if (errorMessage()) {
     <app-error-state [message]="errorMessage()" (retry)="retryLast()" />
+  } @else if (!hasSearched()) {
+    <app-empty-state
+      title="Search for trains"
+      message="Enter your source, destination, and journey date above, or click 'Show All Trains' to browse all active routes."
+    />
   } @else if (filteredTrains().length === 0) {
     <app-empty-state
       title="No matching trains found"
@@ -86,7 +101,7 @@
           <div class="train-main">
             <div class="train-title-row">
               <h2>{{ train.trainName }}</h2>
-              <app-status-badge [status]="train.status" />
+              <app-status-badge [status]="getEffectiveStatus(train)" />
             </div>
             <p class="route-line">
               <strong>{{ train.source }}</strong> &rarr; <strong>{{ train.destination }}</strong>
@@ -106,12 +121,18 @@
               </span>
             </div>
             <div class="card-actions">
-              <a [routerLink]="['/customer/trains', train.trainId]" class="btn btn-secondary">
-                Details
-              </a>
-              @if (train.status === 'Active' && train.availableSeats > 0) {
-                <a [routerLink]="['/customer/book', train.trainId]" class="btn btn-primary">
-                  Book Now
+              @if (authService.isAuthenticated()) {
+                <a [routerLink]="['/customer/trains', train.trainId]" class="btn btn-secondary">
+                  Details
+                </a>
+                @if (isEffectivelyActive(train) && train.availableSeats > 0) {
+                  <a [routerLink]="['/customer/book', train.trainId]" class="btn btn-primary">
+                    Book Now
+                  </a>
+                }
+              } @else if (isEffectivelyActive(train) && train.availableSeats > 0) {
+                <a routerLink="/login" [queryParams]="{ returnUrl: '/customer/book/' + train.trainId }" class="btn btn-primary">
+                  Sign in to Book
                 </a>
               }
             </div>

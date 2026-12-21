@@ -20,6 +20,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'search',
+        loadComponent: () =>
+          import('./features/trains/train-search/train-search.component').then(
+            (m) => m.TrainSearchComponent
+          )
+      },
+      {
         path: 'login',
         canActivate: [guestGuard],
         loadComponent: () =>

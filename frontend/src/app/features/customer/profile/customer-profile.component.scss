@@ -1,10 +1,12 @@
-.page-header {
-  margin-bottom: var(--space-3);
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 820px;
 }
 
 .page-header h1 {
   margin: 0 0 4px;
-  font-size: 1.5rem;
 }
 
 .page-header p {
@@ -12,30 +14,89 @@
   color: var(--color-text-muted);
 }
 
-.profile-card {
-  max-width: 560px;
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-alt) 100%);
+  border-left: 4px solid var(--color-primary);
+}
+
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.banner-info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 4px;
 }
 
-.profile-row {
+.banner-title {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
-.profile-row:last-child {
-  border-bottom: none;
+.banner-title h2 {
+  margin: 0;
+  font-size: 1.35rem;
 }
 
-.label {
+.banner-info p {
+  margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
 }
 
-.value {
-  font-weight: 600;
+.profile-details-card h3,
+.quick-links-card h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.05rem;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.detail-item {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.detail-value {
+  font-size: 0.98rem;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

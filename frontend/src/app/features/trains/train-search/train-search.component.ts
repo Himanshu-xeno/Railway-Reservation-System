@@ -2,9 +2,12 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
 import { ApiErrorResponse, TrainResponseDto } from '../../../core/models';
 import { TrainApiService } from '../../../core/services/train-api.service';
+import { getEffectiveTrainStatus, isTrainEffectivelyActive } from '../../../core/utils/train.utils';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -41,6 +44,8 @@ function differentStationsValidator(group: AbstractControl): ValidationErrors | 
 export class TrainSearchComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly trainApi = inject(TrainApiService);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly authService = inject(AuthService);
 
   protected readonly today = new Date().toISOString().split('T')[0];
   protected readonly loading = signal<boolean>(false);
@@ -48,14 +53,18 @@ export class TrainSearchComponent implements OnInit {
   protected readonly trains = signal<TrainResponseDto[]>([]);
   protected readonly hasSearched = signal<boolean>(false);
   protected readonly onlyAvailable = signal<boolean>(false);
-  protected readonly mode = signal<'search' | 'all'>('all');
+  protected readonly mode = signal<'search' | 'all' | 'idle'>('idle');
+  protected readonly stations = signal<string[]>([]);
+
+  protected readonly getEffectiveStatus = getEffectiveTrainStatus;
+  protected readonly isEffectivelyActive = isTrainEffectivelyActive;
 
   protected readonly filteredTrains = computed(() => {
     const list = this.trains();
     if (!this.onlyAvailable()) {
       return list;
     }
-    return list.filter((t) => t.status === 'Active' && t.availableSeats > 0);
+    return list.filter((t) => isTrainEffectivelyActive(t) && t.availableSeats > 0);
   });
 
   protected readonly form = this.fb.nonNullable.group(
@@ -68,7 +77,27 @@ export class TrainSearchComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.loadAllTrains();
+    this.trainApi
+      .getAllTrains()
+      .pipe(catchError(() => of([])))
+      .subscribe((trains) => {
+        const unique = new Set<string>();
+        for (const t of trains) {
+          if (t.source) unique.add(t.source.trim());
+          if (t.destination) unique.add(t.destination.trim());
+        }
+        this.stations.set(Array.from(unique).sort((a, b) => a.localeCompare(b)));
+      });
+
+    const qp = this.route.snapshot.queryParamMap;
+    const source = qp.get('source') ?? '';
+    const destination = qp.get('destination') ?? '';
+    const journeyDate = qp.get('journeyDate') ?? this.today;
+
+    if (source && destination) {
+      this.form.patchValue({ source, destination, journeyDate });
+      this.onSearch();
+    }
   }
 
   onSearch(): void {
@@ -98,12 +127,13 @@ export class TrainSearchComponent implements OnInit {
 
   loadAllTrains(): void {
     this.mode.set('all');
+    this.hasSearched.set(true);
     this.loading.set(true);
     this.errorMessage.set('');
 
     this.trainApi.getAllTrains().subscribe({
       next: (results) => {
-        this.trains.set(results);
+        this.trains.set(results.filter((t) => isTrainEffectivelyActive(t)));
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {

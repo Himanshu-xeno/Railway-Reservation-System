@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   ApiErrorResponse,
@@ -12,6 +12,7 @@ import {
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { TrainApiService } from '../../../core/services/train-api.service';
+import { getEffectiveTrainStatus } from '../../../core/utils/train.utils';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -52,6 +53,37 @@ export class AdminTrainsComponent implements OnInit {
   protected readonly trains = signal<TrainResponseDto[]>([]);
   protected readonly showForm = signal<boolean>(false);
   protected readonly editingTrainId = signal<number | null>(null);
+
+  protected readonly filterTrainId = signal<string>('');
+  protected readonly filterSource = signal<string>('');
+  protected readonly filterDestination = signal<string>('');
+  protected readonly getEffectiveStatus = getEffectiveTrainStatus;
+
+  protected readonly filteredTrains = computed(() => {
+    const idQuery = this.filterTrainId().trim();
+    const srcQuery = this.filterSource().trim().toLowerCase();
+    const dstQuery = this.filterDestination().trim().toLowerCase();
+
+    return this.trains().filter((t) => {
+      if (idQuery && !String(t.trainId).includes(idQuery)) {
+        return false;
+      }
+      if (srcQuery && !t.source.toLowerCase().includes(srcQuery)) {
+        return false;
+      }
+      if (dstQuery && !t.destination.toLowerCase().includes(dstQuery)) {
+        return false;
+      }
+      return true;
+    });
+  });
+
+  showAllTrains(): void {
+    this.filterTrainId.set('');
+    this.filterSource.set('');
+    this.filterDestination.set('');
+    this.loadTrains();
+  }
 
   protected readonly form = this.fb.nonNullable.group({
     trainName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s]{2,100}$/)]],

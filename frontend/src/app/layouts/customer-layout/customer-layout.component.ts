@@ -20,7 +20,7 @@ export class CustomerLayoutComponent {
     { label: 'Dashboard', route: '/customer/dashboard' },
     { label: 'Search Trains', route: '/customer/search' },
     { label: 'My Reservations', route: '/customer/reservations' },
-    { label: 'PNR Lookup', route: '/customer/pnr' },
+    { label: 'PNR Status', route: '/customer/pnr' },
     { label: 'Profile', route: '/customer/profile' }
   ];
 

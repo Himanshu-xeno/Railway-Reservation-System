@@ -1,7 +1,7 @@
-<section class="page-section">
+<section class="profile-page">
   <header class="page-header">
     <h1>My Profile</h1>
-    <p>Account details retrieved from RailOne Auth Service.</p>
+    <p>Manage and review your RailOne passenger account details.</p>
   </header>
 
   @if (refreshing()) {
@@ -10,26 +10,47 @@
     </div>
   } @else {
     @if (authService.currentUser(); as user) {
-      <div class="card profile-card">
-        <div class="profile-row">
-          <span class="label">User ID</span>
-          <span class="value">#{{ user.userId }}</span>
+      <div class="card profile-banner">
+        <div class="avatar-circle" aria-hidden="true">
+          {{ user.name.charAt(0).toUpperCase() }}
         </div>
-        <div class="profile-row">
-          <span class="label">Full Name</span>
-          <span class="value">{{ user.name }}</span>
+        <div class="banner-info">
+          <div class="banner-title">
+            <h2>{{ user.name }}</h2>
+            <app-status-badge [status]="user.role" />
+          </div>
+          <p>{{ user.email }}</p>
         </div>
-        <div class="profile-row">
-          <span class="label">Email</span>
-          <span class="value">{{ user.email }}</span>
+      </div>
+
+      <div class="card profile-details-card">
+        <h3>Account Information</h3>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">User ID</span>
+            <strong class="detail-value">#{{ user.userId }}</strong>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Full Name</span>
+            <strong class="detail-value">{{ user.name }}</strong>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Email Address</span>
+            <strong class="detail-value">{{ user.email }}</strong>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Phone Number</span>
+            <strong class="detail-value">{{ user.phone || 'Not provided' }}</strong>
+          </div>
         </div>
-        <div class="profile-row">
-          <span class="label">Phone</span>
-          <span class="value">{{ user.phone || 'Not provided' }}</span>
-        </div>
-        <div class="profile-row">
-          <span class="label">Role</span>
-          <span class="value"><app-status-badge [status]="user.role" /></span>
+      </div>
+
+      <div class="card quick-links-card">
+        <h3>Quick Actions</h3>
+        <div class="quick-links">
+          <a routerLink="/customer/search" class="btn btn-primary">Search Trains</a>
+          <a routerLink="/customer/reservations" class="btn btn-secondary">My Reservations</a>
+          <a routerLink="/customer/pnr" class="btn btn-secondary">PNR Status</a>
         </div>
       </div>
     }
